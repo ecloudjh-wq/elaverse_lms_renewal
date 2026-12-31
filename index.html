@@ -506,7 +506,7 @@ const init=()=>{
       const t=['박서연','이도현','정하린','최도윤','김민지','한지우'].includes(n)?'이서현':['오지우','윤하늘','김하율','박민재','양준호'].includes(n)?'':(m++<20?'박지은':'최민정');
       return {n,id:'elastudent'+String(no).padStart(2,'0'),pay:p<0?'원장 일괄결제':'학부모 결제',ord:p<0?o:p,tel:'010-****-'+(TEL[p]||String(4100+i*37)),cls,t,
         nw:n==='정하린'||n==='오지우',both:true,con:n==='정하린'||n==='오지우'?RS[0]:['최하린','정우진','신유나','양준호','한지우','송예린'].includes(n)?'Zoom 2':'Zoom 1',
-        recv:!['이서연','정우진','윤하늘','한지우'].includes(n),st:st[n]||'미발송',st2:'미발송',paid:false,on:p<0||p<2,
+        recv:!['이서연','정우진','윤하늘','한지우'].includes(n),st:st[n]||'미발송',paid:false,on:p<0||p<2,
         book:n==='송예린'?'주문 완료':'미주문',bon:n==='한지우',agree:n!=='박서연',
         now:n==='최도윤'?'Zoom 2-3':RS[0],prog:n==='최도윤'?'Unit 1 Lesson 1':'Unit 5 Lesson 2',chg:n==='최도윤'?1:2,reset:1,rep:n==='최도윤',
         hist:n==='최도윤'?[['2026. 12. 14','Zoom 2-2<br>초등 B반','Zoom 2-3<br>초등 A반','상위/하위 반 이동'],['2026. 11. 09','Zoom 2-1<br>초등 B반','Zoom 2-2<br>초등 B반','상위/하위 반 이동']]:[],
@@ -519,7 +519,8 @@ const ofT=t=>S.stu.filter(s=>S.mode==='class'?S.classes.some(c=>c.t===t&&c.n===s
 const free=s=>!(S.mode==='class'?s.cls:s.t);
 /* 선생님 계정: 담당 학생 + 미배정 학생만 보임 */
 const mine=()=>S.role==='teacher'?[...ofT('박지은'),...S.stu.filter(free)]:S.stu;
-const cost=s=>38000+(s.nw&&s.both?12000:0), sum=L=>L.reduce((a,s)=>a+cost(s),0);
+/* 미결제 상태(1~19일)에는 이번 달만 결제 가능. 다음 달 결제는 매월 20일부터 */
+const late=()=>S.late!=='ok', cost=s=>38000+(!late()&&s.nw&&s.both?12000:0), sum=L=>L.reduce((a,s)=>a+cost(s),0);
 const pays=p=>S.stu.filter(s=>s.pay===p).sort((a,b)=>a.ord-b.ord);
 const teachers=()=>S.teachers.filter(t=>!t.off).map(t=>t.n);
 
@@ -576,12 +577,12 @@ const student=(id,tab,inner,h=604)=>{
   if(inner!=null)$('.in',e).innerHTML=inner;
   if(h){$('.det',e).style.height=h+'px';e.style.height=h+196+'px'}
 };
-const linkBtn=(s,m)=>{const v=m===2?s.st2:s.st;return s.pay!=='학부모 결제'?'':v==='미발송'?btn('결제 링크 발송','l',`data-m="${m}"`):v==='결제 완료'?'':btn('재발송','l',`data-m="${m}"`)};
-const payline=(m,s,which,note,b)=>{const ok=which===0||(which===1&&done(s)),v=ok?st(1,'결제 완료'):st(0,s.pay==='학부모 결제'&&(which===2?s.st2:s.st)!=='미발송'?'결제 대기':'미결제');
+const linkBtn=s=>{const v=s.st;return s.pay!=='학부모 결제'?'':v==='미발송'?btn('결제 링크 발송','l'):v==='결제 완료'?'':btn('재발송','l')};
+const payline=(m,s,which,note,b)=>{const ok=which===0||(which===1&&done(s)),v=ok?st(1,'결제 완료'):st(0,s.pay==='학부모 결제'&&s.st!=='미발송'?'결제 대기':'미결제');
   return `<div class="pl"><b>${m}</b>${v}<span>${ok?'':[note,s.pay].filter(Boolean).join(' · ')}</span><u></u>${ok?'':b}</div>`};
 R.StudentSummary=()=>{const s=cur(),t=S.role==='teacher',c=S.mode==='class';let p='';
   if(!t){const N={grace:'4일까지 이용 가능',lock:'학습 잠금'}[S.late];
-    p=`<div class="row pay"><b>결제 현황</b><i></i><div>${N?payline('1월 (이번 달)',s,1,N,linkBtn(s,1))+payline('2월 (다음 달)',s,2,'',linkBtn(s,2)):payline('12월 (이번 달)',s,s.nw&&!done(s)?1:0,'','')+payline('1월 (다음 달)',s,1,'',linkBtn(s,1))}</div></div>`}
+    p=`<div class="row pay"><b>결제 현황</b><i></i><div>${N?payline('1월 (이번 달)',s,1,N,linkBtn(s))+'<div class="pl"><b>2월 (다음 달)</b><span>1월 20일부터 결제 가능</span></div>':payline('12월 (이번 달)',s,s.nw&&!done(s)?1:0,'','')+payline('1월 (다음 달)',s,1,'',linkBtn(s))}</div></div>`}
   student('StudentSummary','요약',(c&&!t?row('소속 반',s.cls||'미배정',btn('반 변경','l'))+row('담당 선생님',S.classes.find(x=>x.n===s.cls)?.t||'미배정'):'')+p+
     row('보호자 동의',s.agree?st(1,'동의 완료'):st(0,'미동의')+' <small>동의 전에는 로그인할 수 없음</small>',s.agree?'':btn('동의 링크 발송','l'))+
     row('학습 콘텐츠',`<b>${s.now}</b><br>${s.prog}`,btn('학습 관리','l'))+
@@ -646,10 +647,11 @@ R.Content=()=>{const e=sec('Content'),[a,b,c]=$$('.card',e),has=course==='Step 1
 /* 주문·결제 */
 const nw=s=>esc(s.n)+(s.nw?' <span class="new">신규</span>':'');
 const chk=(s,k,on,dis)=>`<input type="checkbox" data-k="${k}"${on?' checked':''}${dis?' disabled':''} aria-label="${esc(s.n)} ${k==='recv'?'교재 받기':'선택'}">`;
-const per=(s,dis)=>s.nw&&!dis?`<select class="f" data-k="per" aria-label="${esc(s.n)} 이용기간" style="width:150px"><option${s.both?' selected':''}>이번 달 + 다음 달</option><option${s.both?'':' selected'}>다음 달</option></select>`:s.nw&&s.both?'이번 달 + 다음 달':'다음 달';
+const per=(s,dis)=>late()?'이번 달':s.nw&&!dis?`<select class="f" data-k="per" aria-label="${esc(s.n)} 이용기간" style="width:150px"><option${s.both?' selected':''}>이번 달 + 다음 달</option><option${s.both?'':' selected'}>다음 달</option></select>`:s.nw&&s.both?'이번 달 + 다음 달':'다음 달';
 let oq='',ost='전체 상태',bst='전체 상태';
 const order=par=>{const p2=S.plan===2,id=par?'OrderParent':'OrderOwner',e=sec(id),L=pays(par?'학부모 결제':'원장 일괄결제');
   $('.ttl p',e).textContent=p2?'학생별 이용 기간과 콘텐츠를 선택하고 결제할 수 있습니다.':'학생별 이용 기간과 교재를 선택하고 한 번에 결제할 수 있습니다.';
+  if(late())$('.ttl p',e).textContent='1월 이용료를 결제하는 화면입니다. 2월 이용료는 1월 20일부터 결제할 수 있습니다.';
   const open=s=>par?s.st==='미발송':!s.paid,O=L.filter(open),C=O.filter(s=>s.on),cn=p2?'결제 콘텐츠':'학습 콘텐츠·교재';
   const V=L.filter(s=>s.n.includes(oq)&&(!par||ost==='전체 상태'||(ost==='결제 대기·재발송됨'?['결제 대기','재발송됨'].includes(s.st):s.st===ost)));
   const con=s=>open(s)?`<select class="f" data-k="con" aria-label="${esc(s.n)} ${cn}" style="width:${par?160:210}px">${opts(BOOKS,s.con)}</select>`:s.con;
@@ -696,8 +698,8 @@ const draw=()=>{side();R[here]?.()};
 
 /* ---------- 버튼 동작: 화면 ---------- */
 const nameOf=b=>b.closest('tr')?.dataset.n;
-const link=(L,m=1)=>pop('LinkSend',{L,m,sub:`선택 학생 ${L.length}명`,body:`<p>학부모 연락처로 결제 링크를 보냅니다.</p>${tot('결제 요청 금액',won(m===2?38000*L.length:sum(L)))}<p class="nt">3일 안에 결제하지 않으면 새 링크를 한 번 더 보냅니다.</p>`,ok:`${L.length}명에게 발송`});
-const resend=(s,m=1)=>pop('LinkResend',{L:[s],m,sub:`${s.n} · ${won(m===2?38000:cost(s))}`});
+const link=L=>pop('LinkSend',{L,sub:`선택 학생 ${L.length}명`,body:`<p>학부모 연락처로 결제 링크를 보냅니다.</p>${tot('결제 요청 금액',won(sum(L)))}<p class="nt">3일 안에 결제하지 않으면 새 링크를 한 번 더 보냅니다.</p>`,ok:`${L.length}명에게 발송`});
+const resend=s=>pop('LinkResend',{L:[s],sub:`${s.n} · ${won(cost(s))}`});
 const bulk=(L,k)=>{const w=here==='Book'||S.plan===1?'교재':'콘텐츠',z='Zoom 3';pop('BulkChange',{L,k,title:w+' 일괄 변경',sub:`선택 학생 ${L.length}명`,body:`<div class="fd"><b>변경할 ${w}</b><select class="f" data-k="blk" aria-label="변경할 ${w}">${opts(BOOKS,z)}</select></div><div class="chg">${L.slice(0,5).map(s=>`<div><b>${esc(s.n)}</b><span>${s[k]||s.con}</span><span>→</span><span class="to">${z}</span></div>`).join('')}${L.length>5?`<p class="nt">외 ${L.length-5}명</p>`:''}</div>`})};
 const change=()=>{const s=cur(),d=$('#p-ContentChange'),L=s.now.startsWith('Zoom')?ZL:RS,o=L.filter(x=>x!==s.now),v=s.now==='Zoom 2-3'?'Zoom 2-2':o[0];pop('ContentChange',{sub:s.n,L});
   const c=$$('.now,.rev,.cnt',d);c[0].textContent=s.now;c[2].textContent=`${s.chg}회 (변경 후 ${s.chg-1}회)`;fill(d,'변경 콘텐츠',o,v);fill(d,'반 이동',S.classes.map(x=>x.n),s.cls||S.classes[0].n);review()};
@@ -711,7 +713,7 @@ const DO={
   '학생 정보 수정':()=>{const s=cur(),d=$('#p-StudentEdit');F(d,'이름').value=s.n;$('.sid',d).textContent=s.id;$('.agr',d).textContent=s.agree?'동의 완료 (2026. 11. 18)':'미동의';pop('StudentEdit')},
   '퇴원 처리':()=>pop('StudentLeave',{sub:S.cur}),
   '반 변경':()=>{const s=cur(),d=$('#p-ClassChange');$('.now',d).textContent=s.cls||'미배정';fill(d,'변경할 반',S.classes.map(c=>c.n).filter(c=>c!==s.cls));pop('ClassChange',{sub:s.n})},
-  '결제 링크 발송':b=>link([cur()],+b.dataset.m),
+  '결제 링크 발송':()=>link([cur()]),
   '동의 링크 발송':()=>{const s=cur();pop('ConsentSend');const d=$('#p-ConsentSend');$('.nm',d).textContent=s.n;$('.tel',d).textContent=s.tel},
   '학습 관리':()=>go('StudentStudy'),
   '응시하기':()=>pop('PlacementSend',{sub:S.cur}),
@@ -739,14 +741,14 @@ const DO={
   '콘텐츠 일괄 변경':()=>bulk(picked(),'con'),
   '주문 확인 및 일괄 결제':()=>payPop('Plan1Confirm'),'결제 확인 및 일괄 결제':()=>payPop('Order2Confirm'),
   '결제 링크 일괄 발송':()=>link(picked()),
-  '재발송':b=>resend(nameOf(b)?stu(nameOf(b)):cur(),+(b.dataset.m||1)),
+  '재발송':b=>resend(nameOf(b)?stu(nameOf(b)):cur()),
   '발송 취소':b=>{const s=stu(nameOf(b));pop('LinkCancel',{L:[s],sub:`${s.n} · ${won(cost(s))}`,body:`<p>보낸 링크를 사용할 수 없게 하고 미발송으로 되돌립니다.<br>${S.plan===2?'콘텐츠를':'교재를'} 수정한 뒤 다시 보낼 수 있습니다.</p>`})},
   '주문 안 함':()=>{const L=bookList().filter(s=>s.bon&&s.book==='미주문');L.forEach(s=>{s.book='주문 안 함';s.bon=false});draw();toast(`${L.length}명을 주문 안 함으로 바꿨습니다.`)},
   '교재 주문 확인':()=>{const L=bookList().filter(s=>s.bon&&s.book!=='주문 완료'),G=group(L.map(s=>s.bk||s.con)),r=bookList().filter(s=>s.book==='미주문'&&!s.bon).length;
     pop('Plan2Confirm',{L,sub:`선택 학생 ${L.length}명`,body:`<h3>주문 교재</h3>${Object.entries(G).map(([a,n])=>line(a,n+'권')).join('')}${tot('총 수량',L.length+'권')}<h3>배송지</h3><p>${esc(S.acad.n)}<br>${esc(S.acad.addr)}</p><p class="nt">주문 후 남는 미주문 학생 ${r}명</p>`,ok:`${L.length}권 주문하기`})},
   '상세보기':b=>{const [t,L]=orders()[b.dataset.o].B[b.dataset.b];pop('DeliveryStudents',{title:t,sub:`${L.length}권 · 학생 ${L.length}명`,body:`<div class="nm3">${L.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`})}
 };
-const payPop=id=>{const L=picked(),d=L.filter(s=>s.nw&&s.both).length,b=L.filter(s=>s.recv).length;
+const payPop=id=>{const L=picked(),d=late()?0:L.filter(s=>s.nw&&s.both).length,b=L.filter(s=>s.recv).length;
   pop(id,{L,sub:`원장 일괄결제 · 학생 ${L.length}명`,body:(id==='Plan1Confirm'?`<div class="ln"><b>배송 교재</b><b>${b}권</b></div><hr>`:'')+(d?line('2026년 12월',won(d*12000)):'')+line('2027년 1월',won(L.length*38000))+tot('총 결제 금액',won(sum(L))),ok:won(sum(L))+' 결제하기'})};
 
 /* ---------- 버튼 동작: 팝업의 확인 버튼 ---------- */
@@ -757,21 +759,21 @@ const OK={
   Order2Confirm:()=>{S.stu.forEach(s=>s.bon=false);ctx.L.forEach((s,i)=>{s.paid=true;s.on=false;s.bon=i<2});close();go('Book');toast('결제했습니다. 이어서 교재를 주문해 주세요.')},
   Plan2Confirm:()=>{ship(ctx.L,s=>s.bk||s.con);ctx.L.forEach(s=>{s.book='주문 완료';s.bon=false});say('교재를 주문했습니다.')},
   BulkChange:()=>{const v=$('#p-BulkChange select').value;ctx.L.forEach(s=>{s[ctx.k]=v;if(ctx.k==='bk'&&s.book==='주문 안 함')s.book='미주문'});say(`${ctx.L.length}명을 ${v}로 바꿨습니다.`)},
-  LinkSend:()=>{ctx.L.forEach(s=>{s[ctx.m===2?'st2':'st']='결제 대기';s.on=false});say('결제 링크를 보냈습니다.')},
-  LinkResend:()=>{ctx.L.forEach(s=>s[ctx.m===2?'st2':'st']='재발송됨');say('새 결제 링크를 보냈습니다.')},
+  LinkSend:()=>{ctx.L.forEach(s=>{s.st='결제 대기';s.on=false});say('결제 링크를 보냈습니다.')},
+  LinkResend:()=>{ctx.L.forEach(s=>s.st='재발송됨');say('새 결제 링크를 보냈습니다.')},
   LinkCancel:()=>{ctx.L.forEach(s=>s.st='미발송');say('발송을 취소했습니다.')},
   StudentRegister:()=>{const d=$('#p-StudentRegister'),v=l=>F(d,l),c=$$('.terms input',d);
     if(!need(d,[v('이름'),v('년'),v('월'),v('일'),$('.pick',d),v('학년'),v('학부모 연락처'),v('아이디'),v('비밀번호'),c[1],c[2]]))return;
     const n=v('이름').value.trim(),b=new Date(+v('년').value,+v('월').value-1,+v('일').value),kid=b>new Date(2012,11,31);
     if(stu(n))return toast('시안에서는 같은 이름을 등록할 수 없습니다.');
     const t=S.role==='teacher';
-    S.stu.push({n,id:v('아이디').value.trim(),pay:'원장 일괄결제',ord:98,tel:v('학부모 연락처').value,cls:v('수강반').value==='미배정반'?'':v('수강반').value,t:t?'박지은':'',nw:true,both:true,con:RS[0],recv:true,st:'미발송',st2:'미발송',paid:false,on:false,book:'미주문',agree:!kid,now:RS[0],prog:'학습 전',chg:2,reset:1,hist:[],pl:'',cons:[]});
+    S.stu.push({n,id:v('아이디').value.trim(),pay:'원장 일괄결제',ord:98,tel:v('학부모 연락처').value,cls:v('수강반').value==='미배정반'?'':v('수강반').value,t:t?'박지은':'',nw:true,both:true,con:RS[0],recv:true,st:'미발송',paid:false,on:false,book:'미주문',agree:!kid,now:RS[0],prog:'학습 전',chg:2,reset:1,hist:[],pl:'',cons:[]});
     S.cur=n;S.filt='전체 학생';close();go('StudentSummary');if(kid){DO['동의 링크 발송']()}else toast('학생을 등록했습니다.')},
   ConsentSend:()=>say('동의 링크를 보냈습니다. 보호자가 동의하면 로그인할 수 있습니다.'),
   StudentEdit:()=>{const d=$('#p-StudentEdit');if(!need(d,[F(d,'이름'),F(d,'학부모 연락처')]))return;cur().n=F(d,'이름').value.trim();S.cur=F(d,'이름').value.trim();say('학생 정보를 저장했습니다.')},
   StudentLeave:()=>{const s=cur(),now=$$('#p-StudentLeave input')[1].checked;if(!now){s.leave=true;return say('12월 31일까지 이용한 뒤 퇴원합니다.')}
     S.left.push({n:s.n,id:s.id,off:today,con:s.now,prog:s.prog,s});S.stu=S.stu.filter(x=>x!==s);S.cur=mine()[0].n;S.lcur=s.n;close();go('StudentLeft');toast('퇴원 처리했습니다.')},
-  StudentRejoin:()=>{const x=ctx.x;S.left=S.left.filter(l=>l!==x);S.stu.push({...(x.s||{pay:'원장 일괄결제',ord:97,tel:'010-****-2020',nw:false,both:true,con:'Zoom 2',recv:true,agree:true,chg:2,reset:1,hist:[],pl:'',cons:[]}),n:x.n,id:x.id,now:x.con,prog:x.prog,cls:'',t:'',st:'미발송',st2:'미발송',paid:false,on:false,book:'미주문',leave:false,lock:true});S.cur=x.n;S.filt='전체 학생';close();go('StudentSummary');toast('재등록했습니다. 다음 달 주문부터 이용할 수 있습니다.')},
+  StudentRejoin:()=>{const x=ctx.x;S.left=S.left.filter(l=>l!==x);S.stu.push({...(x.s||{pay:'원장 일괄결제',ord:97,tel:'010-****-2020',nw:false,both:true,con:'Zoom 2',recv:true,agree:true,chg:2,reset:1,hist:[],pl:'',cons:[]}),n:x.n,id:x.id,now:x.con,prog:x.prog,cls:'',t:'',st:'미발송',paid:false,on:false,book:'미주문',leave:false,lock:true});S.cur=x.n;S.filt='전체 학생';close();go('StudentSummary');toast('재등록했습니다. 다음 달 주문부터 이용할 수 있습니다.')},
   ClassChange:()=>{cur().cls=F($('#p-ClassChange'),'변경할 반').value;say('반을 변경했습니다.')},
   ContentChange:()=>{const s=cur(),d=$('#p-ContentChange'),v=F(d,'변경 콘텐츠').value,c=S.mode==='class'?F(d,'반 이동').value:s.cls;const w=x=>S.mode==='class'?'<br>'+esc(x||'미배정'):'';s.hist.unshift([esc(F(d,'적용일').value).replace(/\./g,'. '),s.now+w(s.cls),v+w(c),'상위/하위 반 이동']);s.now=v;s.prog='Unit 1 Lesson 1';s.cls=c;s.chg--;say('콘텐츠를 변경했습니다.')},
   PassManage:()=>say('Pass를 적용했습니다.'),
