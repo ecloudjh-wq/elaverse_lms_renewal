@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>엘라버스 LMS 리뉴얼 시안</title>
+<meta name="claude:search" content="엘라버스 LMS 리뉴얼 화면을 직접 눌러 볼 수 있는 HTML 시안입니다. 주문 방식 1안과 2안, 원장과 선생님 계정, 반 관리와 개별 관리를 바꿔 가며 확인합니다. 학원 관리자 화면 프로토타입이며 데이터는 모두 예시입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:#c9d1dd;color:#111;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.02em;overflow-x:hidden}
+button,select,input,textarea{font-family:inherit;letter-spacing:inherit}button{cursor:pointer}button:disabled{cursor:default}
+h1,h2,h3,p{margin:0}a{color:#1768c2}u{flex:1;text-decoration:none}hr{width:100%;height:1px;margin:0;border:0;background:#e1e5eb;flex:none}small{font-size:14px;font-weight:400;color:#555}
+:focus-visible{outline:3px solid #0b3f86;outline-offset:2px}
+/* 시안 조작 막대 (LMS 화면 아님) */
+.demo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 22px;padding:9px 20px;background:#1d2736;color:#dbe3ef;font-size:14px}
+.demo div{display:flex;align-items:center;gap:8px}.demo span{display:flex;border:1px solid #57657a;border-radius:7px;overflow:hidden}
+.demo button{height:32px;padding:0 12px;border:0;background:none;color:#dbe3ef;font-size:14px}.demo button[aria-pressed=true]{background:#fff;color:#111;font-weight:700}
+.demo #again{border:1px solid #57657a;border-radius:7px}.demo :focus-visible{outline-color:#8fc1ff;outline-offset:-3px}
+/* 공통 틀 */
+.lms{position:relative;width:1280px;margin:20px auto;background:#f2f4f7;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #aab4c4,0 10px 34px #1d273640;zoom:var(--z,1)}
+.lms>header{display:flex;align-items:center;height:66px;padding:0 42px 0 38px;background:#fff;box-shadow:0 1px 4px #0002}.lms>header img{display:block}.lms>header img:last-child{margin-left:auto}
+.lms>nav{position:absolute;z-index:1;left:18px;top:86px;width:80px;height:680px;padding:14px 8px;border-radius:16px;background:#fff;box-shadow:0 1px 5px #0003;display:flex;flex-direction:column;gap:6px}
+nav button{height:64px;padding:0;border:0;border-radius:13px;background:none;color:#5c626d;font-size:13px;line-height:18px}nav button:hover{background:#eef5ff}nav button.on{background:#3893ff;color:#fff;font-weight:700}
+nav i{display:block;width:32px;height:24px;margin:0 auto 3px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.mk{position:absolute;z-index:1;left:29px;top:692px}
+main>section{position:relative;height:800px;margin-top:-66px}
+.ttl{position:absolute;left:130px;right:20px;top:84px;display:flex;align-items:center;justify-content:space-between}.ttl h1{font-size:28px;line-height:40px}.ttl p{font-size:16px;line-height:26px}.right{display:flex;align-items:center;gap:14px;font-size:16px}.right .b{padding:0 24px}
+.card{position:absolute;left:130px;top:170px;width:1130px;height:604px;padding:20px 24px;border:1px solid #dde1e8;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:14px}
+.list{width:280px;gap:9px}.det{left:420px;width:840px;gap:12px}.in{display:flex;flex-direction:column;gap:inherit}.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+/* 버튼, 입력, 상태 */
+.b{height:38px;padding:0 16px;border:1px solid #aab2c0;border-radius:6px;background:#fff;color:#333;font-size:15px;white-space:nowrap}.b:hover{background:#f3f6fa}.b.p{border-color:#3893ff;background:#3893ff;color:#fff;font-weight:700}.b.p:hover{background:#2380ee}.b.l{border-color:#3893ff;color:#1768c2;font-weight:700}.b.g{height:48px;font-size:17px;font-weight:700}.b.c{border-color:#f1f3f7;background:#f1f3f7;color:#444}.b:disabled{border-color:#dfe3ea;background:#f1f3f6;color:#6b7280}
+.f{height:38px;padding:0 12px;border:1px solid #c3cad6;border-radius:6px;background:#fff;color:#111;font-size:15px}input.f{min-width:0}.bad{outline:2px solid #d92d2d;outline-offset:1px;border-radius:6px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-color:#3893ff;vertical-align:middle;flex:none}
+.s{display:inline-block;padding:4px 12px;border-radius:14px;font-size:13px;font-weight:700;white-space:nowrap}.s0{background:#e8ebf0;color:#374151}.s1{background:#d7e8ff;color:#1259ad}.s2{background:#e8ebf0;color:#4b5563}.s3{border:1px solid #8fbef5;padding:3px 11px;background:#fff;color:#1259ad}.new{padding:2px 8px;border-radius:10px;background:#d5f5dd;color:#14702f;font-size:12px;font-weight:700}
+.t{border-collapse:separate;border-spacing:0}.t th[scope=col]{position:sticky;top:0;z-index:1;background:#d7e8ff;height:42px;font-size:14px;font-weight:700}.t tr>th:first-child{border-top-left-radius:10px}.t tr>th:last-child{border-top-right-radius:10px}.t td,.t tbody th{height:44px;padding:0 6px;font-size:14px;font-weight:400;text-align:center;border-bottom:1px solid #edf0f4}.t .f{height:34px;font-size:14px}.t .b{height:32px;font-size:13px;padding:0 9px}
+.none{padding:28px 8px!important;text-align:center;color:#555;font-size:15px}.two{display:flex;justify-content:center;gap:4px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:none}.tabs button{height:44px;border:1px solid #c9cfd9;background:#fff;color:#111;font-size:16px;font-weight:500}.tabs button:first-child{border-radius:8px 0 0 8px}.tabs button:last-child{border-radius:0 8px 8px 0}.tabs .on{border-color:#3893ff;background:#3893ff;color:#fff;font-weight:700}.tabs.big button{height:52px;font-size:18px}
+.it{display:block;width:100%;height:58px;flex:none;padding:0 18px;border:1px solid #e3e7ed;border-radius:8px;background:#fff;color:#222;text-align:left;font-size:16px;line-height:21px}.it span{font-size:14px}.it.on{border-color:#3893ff;background:#3893ff;color:#fff}.list .it+.it{margin-top:9px}.it.one{height:52px;padding:0 12px;font-size:14px}.it.one.on{font-weight:700}.it:not(.on):hover{background:#f3f6fa}.books{display:flex;flex-direction:column;gap:9px}
+/* 상세 영역 */
+.hd,.bar{display:flex;align-items:center;gap:10px;flex:none}.hd h2{font-size:26px}.hd>span{font-size:15px;color:#444}.hd>.s{font-size:13px}.bar{gap:14px}.bar label{font-size:15px}h3{font-size:18px}.bx{padding:14px 20px;border:1px solid #dde1e8;border-radius:8px}.blue{color:#1768c2;font-size:15px}
+.row{display:flex;align-items:center;gap:8px;min-height:82px;padding:12px 24px;border:1px solid #dde1e8;border-radius:8px;font-size:16px;line-height:24px}.row>b{width:142px;font-size:18px}.row>i{width:1px;height:28px;margin-right:24px;background:#d5dae3}.row>div{flex:1}.row.pay{padding:8px 24px}.pay>i{height:60px}.pl{display:flex;align-items:center;gap:10px;height:44px;font-size:15px}.pl+.pl{border-top:1px solid #edf0f4}.pl>b{width:122px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cd{padding:12px 18px;border:1px solid #e3e7ed;border-radius:8px;line-height:22px}.cd span{font-size:14px;color:#444}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.chip{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border:1px solid #d5dae3;border-radius:8px;font-size:15px;line-height:19px}.chip small{font-size:13px}.chip.on{border-color:#3893ff;background:#eef5ff}
+.info{display:flex;gap:40px;padding:18px 28px;border-radius:8px;background:#eef5ff;font-size:16px}
+.ft{display:flex;align-items:center;gap:20px;padding-top:14px;border-top:1px solid #e1e5eb;font-size:17px;color:#444;white-space:nowrap;flex:none}.ft em{margin-left:8px;font-style:normal;font-size:26px;color:#1768c2}.ft u{margin-right:-12px}.ft .b+.b{margin-left:-8px}.un{border:0;background:none;color:#444;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+[role=switch]{background:#8a93a3!important}[role=switch][aria-checked=true]{background:#3893ff!important}[role=switch]:disabled{background:#c5cad3!important}[role=switch] span{left:3px!important;right:auto!important}[role=switch][aria-checked=true] span{left:21px!important}
+.ord{cursor:pointer}.ord td{transition:background .32s ease}.ord:hover td{background:#f3f6fa}.ord.on td{background:#eef5ff;border-color:transparent;font-weight:700}.ac{width:32px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:#5c626d}.ac svg{display:block;margin:auto;transition:transform .32s ease}.ac[aria-expanded=true]{color:#1768c2}.ac[aria-expanded=true] svg{transform:rotate(180deg)}
+.t td.acc{height:0;padding:0;border:0;background:#f7faff;text-align:left;font-size:15px}
+.acc>div{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .32s ease,opacity .32s ease,visibility .32s}.fold.on .acc>div{grid-template-rows:1fr;visibility:visible;opacity:1}
+.acc>div>div{min-height:0;overflow:hidden;padding:0 24px}.acc>div>div>:first-child{padding-top:14px}.acc>div>div>:last-child{padding-bottom:16px}.al{display:flex;align-items:center;margin-top:10px}.al span{width:30%}.al span:nth-child(2){width:18%}.al span:nth-child(3){flex:1}
+/* 팝업 */
+dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;border:0;border-radius:14px;background:#fff;color:#111;overflow:auto;zoom:var(--z,1)}dialog::backdrop{background:#0d1524a6}
+.pb{display:flex;flex-direction:column;gap:12px}.ln{display:flex;justify-content:space-between;align-items:baseline}.tot{padding-top:14px;border-top:1px solid #d5dae3}.tot b:last-child{font-size:24px;color:#1768c2}.nt{font-size:14px;line-height:22px;color:#555}.fd{display:flex;align-items:center;gap:12px}.fd b{width:120px}.fd select{flex:1}
+.chg div{display:flex;padding:9px 0;border-bottom:1px solid #e1e5eb;font-size:15px}.chg b{width:90px}.chg span{flex:1}.chg span:nth-child(3){flex:0 0 30px}.chg .nt{padding-top:8px}
+.nm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nm3 span{padding:8px 0;border:1px solid #e3e7ed;border-radius:8px;text-align:center;font-size:15px}
+.pks{display:flex;gap:14px;align-items:center}.pks>div:nth-child(2){display:flex;flex-direction:column;gap:10px}.pk{flex:1;height:350px;padding:16px;border:1px solid #c3cad6;border-radius:8px;display:flex;flex-direction:column;gap:12px;font-size:15px}.pk>label{padding-bottom:10px;border-bottom:1px solid #e1e5eb}.pk label{display:flex;align-items:center;gap:10px}.pk .scroll label{height:34px}.pk .scroll b{flex:1}
+#toast{inset:auto auto 32px 50%;transform:translateX(-50%);margin:0;max-width:90vw;padding:13px 24px;border:0;border-radius:10px;background:#1d2736;color:#fff;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.i-acad{--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAAD4klEQVR42u2cwWtTQRDGf0pBUGxPhVoFAxUq2tpLq/TaiqeC9CCIf4EgVnrw1qMowUNpvfRSeqw3od6svZWoBynRGgRbiBBooYcaQUE8xEM2dNy+JO+l+/Yl6XywZJP3stk33+zszO5sQKFQKBSK1sQKUKpT0iqmeDAcQviV0t2sD9HRJmS8BTatz8aAa6qnfkbAcMD1+60wAk4qj2qCXOAB8MH67I7Sq5OwmiDgE7CnJihe3DOeUBD20DkgdnxrdkGrF6QEKJQAhVNkhZuZVXEkJ3wlIUHh75iiJCQk/C5TlISEhF+BkpCg8JWEJhB+y5JwwkEbXcBz4FcM/bsBjJr6LnAZKIboz1egx7x/x+Glahc4AzwO0Z9EXELXpZ7m1xsJcZVs0iNgnINVyF3gjyNSL4p6WM2vNxIAvjvq3ynR7k1gLSntzxhN2I+ooa5sftSR4GpO6DLPXDIySAQp8WCrCQm/15QkSFgVbaaSIGBZdGDQo/CXzJAviPsL5rMljyQMivaWSWAjp2h+fMOT8K8D+RATY97c64OEDdNW0ffm1oJ4kAkPwk8HCHqLcmriiqmHSUl0TcKEaGvBJwEFIQQfmi8F+6WKzU2Za/JeHyNhS5hBL5gWnZ/xYPPzEW3tsmWO4p4TZkQ70z7igCwHOZcvjZ8eFbeAKyH8/HngoanngKtV5qPXwF/gPfDUjIRK+y+AqRBxQg54U6PPcxahT0w03APc5SAFZijuEeAzws3U8bQmLE1eC/BQMo4iZqkgazXu8xZ8HbXkQ/j5hRr2tUMEQ5UyH/K7Ngn5iOcMUsILLIUk2znWzY+ux9R+d4BmUyX7OYhQqaW9zSqDZs6KiLK6+kpoZRB+oGkpkfEb2Db1/jr3Bk2ele9sm7aUgAaQM6/nKa+8EmGV9rzVhhLQAKTbtxgQjW+bYkehi1XaaCvEPQlXsFPDy+jmcO5/xnJzm1oGrZCaeFvUR41Gj4vU8z1hdvJiC9P+ro6AIyAd4PPvm6g8W+Vaus1kkPiPD4aMWncc7U94kUErHdD4DJwz0W7KrPX0CVczZ0zQFHpKMlZIAZ8WMQN6TDWZYA09oKFQAtQExYdGUx+bJnWw1Qn4KLydqBgDLikBR0OfSCssWCNjwNQ3LU2/QDm9sQ+NhHG1BTpL+L+rmfW0RXgs1oLUC1IoAUqAQglQAhTHKw5IAY/E+0nr+oCoP7P+tnLScknn2nFvOM444GyVzLNGS9G0qXFASPQDnQ7b6wyRW6RzQBWMUM7ibqSM6CSsII4MhZIWN//U3sgBjaJj+9xO+EnEc82NuKFDlnuo4L9TNAqFQtEq+Ad3v2suV9TrTwAAAABJRU5ErkJggg==)}
+.i-tea{--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAADCElEQVR42u2cMYvUQBTHf8pVqbQIeNcIa6UcIttayFaWwn4Ci23thP0O5ku4NlYKlmvhIWKdQ2ws1MJiDq+wELUQXYuLGGJ2L5N7STaT/w8Ct3vDbDJv5r3/vJkJCCGEEEIIIYRolXMN1RsB94BrwA6wD3wFPgK/e9ZGl7LrHfAD+Aw8AI63+aaXwCrgy1k11Hk5gfBd0C3gcvb9a+B9j9rnCnAz9/lRX1xQnkVu6E571kGnBddjjlxQx8gAMoAMIDpkp6f3HRvWdSwDVGcCvDCu8wjYlQuqxt2GUg1TGaAaDxuo8wh4KhdUjYNs9q4Y0DHHIBlalWe5vw8lPLshqqF2HO2klud0mAvaVtrO74+VjPtfmbTJp6EE4b96+wvwdkNA3W1Rm78KKaivY75h+Kc1YkQw6wFtPICruMY6kgEwT5it6/Hpmv9NW2rUeAgGWJQ0bt7VjErKrBqWws7zd3prgLGH1h5XlIRnpTjqopANkH/YZYXy+Z6Z0Pw+pUXoI8DXr88bfNBi3UsGEIRTTwMUA3bckIpxnpK3tzPhN57l97HPdo6BJ4XvrgPfh5DLWXjuo1wWZKq14qkb3HvrgqYecWBSKGsRhJ2HCgt2HlCmPKJTAqTrUPEEZ4BoTRpi09b1SYeKJ8hcUOyRk591rHiCXZAZZT3TbcgNxcYz75VRhjW4FbE46+nzzN3ELSiemfHypjNwlUHhNriyqMFlTFES0JMKBrK4Urb8iNK6WHADuMO/7SqHwIea9SXA/dzn58DtDXONizV/5wKwx8kpyV+cLKce9EmKLiv2KJ94MGvq1GJITGsM7VmHiido35zvqYvscjX8a+Sxp2ewzEoaKTEq74wnb8ER19ztEJcsGY5qKJ7Bk55xYcWtCayJcY4nSMYG7mFSksaW4qnh+1OjAP64gQQbQ1gFS4yDuBQP9jshfHR+H98z0fqM12pXQ+x5iEIYbyu5WqjrpZq3XQMU69pD74o4lW+G91Ss66f6t58KSg1zSZpwNXwasq0XcgghhBBCCCHE1vAH8OJlRgGnr98AAAAASUVORK5CYII=)}
+.i-stu{--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAAEs0lEQVR42u2cTYgcVRDHfy7BOJNDcnAkrAb1sGBQQgiigTUEBSOEhXiZm7mEOciCp73tyUMue10ve8jNgxAQEoSAKFkCG9AcImQMiXiZ4OoEV+ksTnpHEdZDV7Plo+eje17Pds/UH4bpjzdVr+vVq3qvqnrAYDAYDAaDwWAwGAyGBFSBRWAD2AVCoCXfu3J9UdoZPOMK0BVBD/p0pb3BA2aB7T7CbvW5tw0cNxFmxzLQcYTaBq4CDaAm7WpyflXu6/YdoWNIiaURBJk0cDYIKc2Otvebci0tjU3HL8yaaIeDFlw4Iq3QGUjDEOZDa+2oTvS4Y47MFA1AoITlayl5RdEMTMS9cUqZjCCngQ2FT6EwU5B+XAIqyg/49isI/Us2AMl4RR2ve6b9ZQ8+BgW9bl/wTPsth75hwADUPNOuFXkAimKCflTHFzzTvtCDjw2Awh/q+Jxn2ud68DEoLOa4a9W760UTdW9HGargm6/ESlXthkPhYxhCU5ueaDYtHjQ8FpzVSmNEeo2cl7cTPws6ZA8jzzqBuG0TbXqbnTWrtZxAw5L1KR2ym9XaBOYG/G7OmUGx8AvteJ8p8CB8DRxR13aAp8BPwA3gF+AYcJ69KGdFtX8CfADcMZ3Obo6CIctR3E9gZmc0rIr5CDMOQCi/XzVRpsMa/YuwWmpWNNW19oBirTUT7eA1e5LgOyLo5QFOuEoU9VwSR9xJoPWPh73FRKKZIKy2hyT6RWArgXbT/EPymj82F40cqi26CQN8mCkvwHKFv54zzztl2yOMa3nZBS6PifeKMxs60zgT3DDBmTHzrwN/OuZoanzCuqP59X1cdek9xg/TIPyLTtLl8j7353PP4e/Co5tDwsXnErg7ycJfKWh4uOooxgpTUHjbKLBy/MuEv/HSLYGCTFwZe7sEU3zVMZGUPSFTI0qSvAd8wv8TJY+Bv532R4kSLvfl/CFwDfieKJ6Thf/bwIfAa3LtdenHY6ftQeGPSvx8BtwE7mbkvy+oi/a0Msbwe8X1Q1mtLPVx3lW5v6F+46sPLXmuepGFP5fyoQN5sNaAWH6v8HRcYrIg550UNNqKd5BSGeZ8C+6AJzonlZl5wl6JyW/AdaJY/C11D6L8LsAhde0YcFrMxrvAS2IiKqrtG8BXYsYOJvRlR+5tys77IfAdUQ65H+8jwFngWaKC3lnhH9+ryHP+XFTzs6v+t8H37FodQsvjFKRvLd1QPOpFtv95DQDOm49rynQEcp7n3xLkOgAzlAsPgI/Zq3TblvMHZV2jz2DYVxwYAw/9ytEJ4FVxdDH+Emd9T863cuxDEv+4D/eVo94q8wCcErt5Uh7sOafCrR92gN+Bl4leJ/oC+FaOwxRVdR9JP+aBR8ALzmZw2D7cBt4syyZsN8dPIMvKT2WV01KbJL1Kaufcj3pRQxGx1rtaFocdYo3uVyY+r8IERwdoKMJrJ6EmlIQ+xDRv92l3WPYYjxLCEzHfdyQ8UTgTdJcow3Veju/JBuxphn89qQIvAu/LhmheHv75BGFXEl72q4igrwPfAL9m7MMh4X9CFOyGb+FTskqKRo+wQxyeaFjB1fgGIw68LZnQDQaDwWAwGAwGQ9nwH4Mfckm9/NZ6AAAAAElFTkSuQmCC)}
+.i-con{--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAADlUlEQVR42u2cv2tUQRDHP4oSvRRG4Y6YgAcGtApYyKUxVdQiYqF/wjWmslFUUhixS5q0NqYQQSzUSiGBNMHKJsJpkTSJIiZ4ITEY80OFs9h53Hremby799OdLzz23d2+3bn9vt2Z3ZldUCgUCoVCoXAR+xIkSzYBMnwHNl18ER4AlQRc28CAiwQsJYSAisgSGQ4khIAdSReAsZhkGAE6LVmcwqK8fc9jlOG1yLAYZaX71Q6JF3EMQVeBXM13bZKeAYYikuORixbPvQQrWyeGoPMJehk6kzD3iNMKysVU703glss6wEM5pnoXkjQmqxWkBCgBCkd0QAHosT43Y+9PAd9i1B+pxFDAi20bMoEqtiCPV1Y27nlA2D3gE9AdcJntkj4E7u/SYF9k5u3kEFSwGn9Z7O+pFsu8DFyQtF3K343gaRxd45+WLr0WQtlHZCjabbjalLyJHYLCtIL6JH0aQtnrwCmMCxFJcxgXq31lJK9zZmjWGqvfhlTHZ+C6pRdmdR4QPSaAd3LfDQwrAdGjj6ob8W4aSQhrCPIUXRQOlkFMREPFUqSNrqUG+dbku3Uxn4tKgD+clsarBDzpm3YhKiIIzInJWcQ4Wwaoujr9ogc4BHQAZ4XcOe0B0f8Hb1h6okqYWBxG760ZuBIQAx5b84ysEoA6ZBRKgBKg0HkAGWuxD1K8uSJtPaBXlglWMN4u+1qR33q1B4SHGZmd1sNhzIroDHBUCSCUBTev8V/wt3vzInBF8gwCr5SAYHHCur9WJzTlmRBQm1d1gEIJUAIUSoASoFAClABFuuYBXcAb4Bf+/LsjwB35fwVMEJf2APzvJ56X5YU8xtEOsNpgf0BZfkPy5uXZ+SRHSCe5B+QwK54/pRd4uPSPZ04CL/kzQrs9xh2ZqSbgh6RbmBDECfYWtHtO7ouYldGDLuqWDNXw8fEAytgQfYCPIC372UyTMowHUEZsKAWwP+CG1ZB+9oWVrYZrJcTQiwsqpbEX9FvBWSX53AwmrXL2EoI+a+WfbEH2klVOPyk9M27Jsl4APjRZTt66HwNuN8g3SvUYgi2Mp6zV+paB42nWBeNWVw7qXLcC9fekbQdYz5rInvlfTk0cpDVHyTFM/H+bmKYdVJ3wGeCrWDw7mN2Tqy3U9ZGUeNSixij1z/uxY/5HtZnCRa2S9aukFQQTuVw7ZuvxBUS7SFeuafwubZboMUx6N4AoFAqFQqFQOIzfYcaVlht2uaIAAAAASUVORK5CYII=)}
+.i-ord{--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAAEZElEQVR42u2cT2hUVxTGfxFRTIhJJZGAtlGzKKgBESwUEdSgi4KUKqULXYlgdKUourAbd2KVdlGKUFAE3bgRlApGFEsThBSk0IIrSaIDihOMo05srJgu7hnmZMzMvBnvvLnzcj54zGXmzX333e+dP/eccx8YDAaDwWAwGAwGg8Ewl9Dksa/PgV+A1cBUg89LC3AeON4oAx4FMsB0wo7XwJHQJ/+LWQadhInPtdOhE/C3DDQD3EqIal5fQMimUAfarJ6WVMLs4xZ1b4O1ush8D8aqRdodtRxoHdAG/Ffri8z32NdCYKM5lpVhnk1BfeFTAv4BtiZobtYCF4DukAfZqTyFwYQ9nJ2yvpkG/gUuAv3yvREQMwH6mADOmQ2IFy+AN9JuB/YLEc1GQDxIiS3oAe4oIg6EZITbQtOPHoxwDhkJSaSBPvnsAA4DZ0MhYC3wbI5IxFMh4J2poPpLRzAqKAsMJGiSl4rO7yoiAV2idoMh4C9gZ8Lc0D+L/DblS4OYCqqOmG4VijcCsGDcDHwHTEbIOg2r/1yJmKk6G8CcrVPtoRAJ+AlYFOG8DcBuEeltEfveFQABPao9EpIRzuEQ8LN4RaXwDrgs7Vu4tN9UmXzDcAAELFHttxaMiycYp+/tprrnVSFKwCrgV3liK8VDXHxlskg/J4sk/vuBPR7Gfhf4nvJp2BxehSgBqY8sCblYop8nzF7BMOqpHCUDfFVGAkbVWDpDNMLXIuj/UjGWG0X6eQmMz/KfFR6zVouBz8qc060WY+kQVdBB4GiBqFYSzpgs0U+5Gz4NnKniukeBYxHPHRMSukKLBWlMqomMs5+RKp/KkQrqoBYqabWMGPEX7XYpG2UE1BFTRkD82K7at42A+NGq2s9DNsL1wsoqffOVVZw3YQR8iGMVuJPVQNe+3jEVlF+Zjnnq6yXwiAatDa0X7gOn8BcLulHi9161GEsbAXmcw2O5YAm8J7CMWBZXtgcuJkPCSk86Cr7LMDMeRChle7mNbUneI9Ypns80HpLxPlXQj7gAWAtux+QTXFy/kbFGtceBP4SA9gJJILSdkkk7JsjvE9ZScTM0L6gX2IurWmjHlXI/a/Cg2yXgBPlorK6GuBrqwB8UKTtJAvrVvfWHug44AvxGvuwkJQulIVzM/b58Zj3lC+LEl6o9HOLLOrRXtIzyO04y4s4N4UK7t3EBrmHgcYAkDapQxFJfC7GmGg12E67arY1oRVoUyQ+DS4AUkjSAq0hI14GAN/LgBE0AqrIAXBy9VcS4B1guE/tUnqZqSRoTkueJJ5YVA/lWwgo+SZpW11wRsgrySVKbUlV4Iukx8LuQdJ1oyf59wA/i4Y373IoVAgGVkLQDWAB8I65ir8RnPoakrExqTiJTspC8JxL0NfAtMysvjs81AqKS1ApsrgFJ2nn4hEBfWdZIJG3HFdn2kX/JiDb6xYKOO32vb+YaAUSo+2kBPsXFtZaI/TjTCG/OMhgMBoPBYDAYDAZDBPwPfHzaMroMNB8AAAAASUVORK5CYII=)}
+.i-book{--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAACYElEQVR42u2bMW/TQBhAXxBTNoYg5s5MGZAYGMKQH+C5YxgQYg4/AdQZdYAlFRsTozuwsBP+RSIxMMEahp4lK4rta+OLneY9yUMa5+4+v7vv7MofiIiIiJwigw76HO342++O4u/TWJIwBDJgAayATcORA3NgkmAsk9B2HjGOVRhzFmI4OmbAMiLQGCGTPS963sI4liGmo0hBM+BTzffXwLr0+QkwjWj3HfAhctW9Bd5HnHvbsbwCPvd99i+2lvIFMI5cyqNSyqqajYuKtoYRv8sq8v6utsZh7KutNjgmASP2z9tVKSQrnZclSmHFpOi1gGEYZHHkLQooX4RFRW5eVsz2NvsuCy3H2vkGPW7YvEa0f9uYN2zaKfqsi3HcpYDNgQXUpZws4bNCU5zDrgUU983b9/ujhH1nB7j42wK6iDNKwCLRJtw3Aa3H+cD/xnSLAhSgAFGAAkQBChAFKEAUoABRgAJEAQoQBShAFKAAUYACRAEKEAUoQBRwv3hI99WJf4F/p1olmVrAU+AR8Bw456YGi4aara/Az3DQcpXkM+AlcTVpV8A34E+fV1DTW8MpqyRj3o5uq0ryXr4d/SvMsuuac6bA9xDkRWSgI27qgTfht9OGFXcVxnKU7JoZ8x2zOKbguahMnDWsonnNCmiqkpxFVmwWBeZ5Rd+HrIO4tQCAs5Zqp+pSSL5VrJeqSpIQyxkJqkEHLQgolvJ5QtEvgI8Rm3jBGngD/Eg4pi+l9Pb4rndPbQk4de4sYN9NeO21Z73Ps8OghSLtyxMX8LrDB0kRERERERERERERERGRnvMf+ztP6ZiynCcAAAAASUVORK5CYII=)}
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="시안 보기 설정"><div>주문 방식<span><button data-s="plan=1">1안</button><button data-s="plan=2">2안</button></span></div><div>계정<span><button data-s="role=owner">원장</button><button data-s="role=teacher">선생님</button></span></div><div>학생 관리<span><button data-s="mode=class">반 관리</button><button data-s="mode=one">개별 관리</button></span></div><div>이번 달 결제<span><button data-s="late=ok">정상</button><button data-s="late=grace">미결제 1~4일</button><button data-s="late=lock">미결제 5일부터</button></span></div><button id="again">처음 상태로</button></div>
+<div class="lms">
+<header><img src="data:image/png;base64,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" alt="elaverse" width="186" height="44"><img src="data:image/png;base64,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" alt="알림, 내 정보, 로그아웃" width="174" height="53"></header>
+<nav aria-label="LMS 메뉴"></nav><img class="mk" src="data:image/png;base64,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" alt="" width="58" height="48">
+<main>
+<!-- 운영 게시판 -->
+<section id="s-AcademyBoard" hidden>
+<div class="ttl"><div><h1>학원 운영</h1><p>학원 정보와 운영에 필요한 공지사항 및 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="card" style="left:130px;width:1130px;gap:14px">
+<div class="tabs"><button class="on">운영 게시판</button><button>학원 정보</button></div><div style="display: flex; gap: 20px; flex: 1"><div style="width: 180px; margin-top: 50px; display: flex; flex-direction: column; gap: 7px"><button class="it one" style="height:44px">공지사항</button><button class="it one" style="height:44px">교육자료</button><button class="it one" style="height:44px">규정</button><button class="it one" style="height:44px">마케팅홍보 자료</button><button class="it one" style="height:44px">상담/운영</button><button class="it one on" style="height:44px">커뮤니티</button></div><div style="flex: 1; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: flex-end"><input aria-label="제목 검색" class="f" placeholder="제목 검색" style="width: 240px" type="text"/></div><table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 10%">번호</th><th scope="col" style="width: 52%">제목</th><th scope="col" style="width: 16%">조회수</th><th scope="col" style="width: 22%">작성일</th></tr></thead>
+<tbody>
+<tr><th scope="row">공지</th><td><div style="text-align: left">[자료] 2027년 1월 달력 배경화면</div></td><td>11</td><td>2026.12.22</td></tr>
+<tr><th scope="row">공지</th><td><div style="text-align: left">비즈니스 파트너 모집 안내</div></td><td>2,128</td><td>2026.10.22</td></tr>
+<tr><th scope="row">20</th><td><div style="text-align: left">[자료] 크리스마스 12월 자료</div></td><td>53</td><td>2026.11.24</td></tr>
+<tr><th scope="row">19</th><td><div style="text-align: left">연말 성장스토리 영상 이벤트</div></td><td>404</td><td>2026.11.19</td></tr>
+<tr><th scope="row">18</th><td><div style="text-align: left">[자료] 11월 가을 자료</div></td><td>371</td><td>2026.10.26</td></tr>
+<tr><th scope="row">17</th><td><div style="text-align: left">[자료] 2027 연간 캘린더</div></td><td>154</td><td>2026.10.26</td></tr>
+<tr><th scope="row">16</th><td><div style="text-align: left">[공지] 프리미엄 과정 안내</div></td><td>2,356</td><td>2026.10.20</td></tr>
+</tbody></table><div style="display: flex; justify-content: center; gap: 6px; margin-top: auto"><button class="b l" style="width: 38px; padding: 0">1</button><button class="b" style="width: 38px; padding: 0">2</button><button class="b" style="width: 38px; padding: 0">3</button></div></div></div>
+</div>
+</section>
+<!-- 학원 정보 -->
+<section id="s-AcademyInfo" hidden>
+<div class="ttl"><div><h1>학원 운영</h1><p>학원 정보와 운영에 필요한 공지사항 및 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="card" style="left:130px;width:1130px;gap:14px">
+<div class="tabs"><button>운영 게시판</button><button class="on">학원 정보</button></div><div style="display: flex; align-items: center; gap: 16px; margin-top: 8px"><h2 style="font-size: 19px">학원 기본 정보</h2><button class="b l">정보 수정</button></div>
+<div class="info"><b>엘리아 영어학원</b><span><b>대표 전화</b>  02-1234-5678</span><span><b>주소</b>  서울시 강남구 논현로 12</span><span><b>배송 주소</b>  학원 주소와 같음</span></div>
+<h2 style="font-size: 19px; margin-top: 14px">학생 관리 방식</h2><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 760px; font-size: 16px; line-height: 24px"><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #3893ff; border-radius: 8px"><input checked="" name="m" style="margin-top: 3px" type="radio"/><span><b>반 관리</b><br/><span style="font-size: 14px; color: #444">반을 만들고 학생을 배정해 관리합니다.</span></span></label><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #d5dae3; border-radius: 8px"><input name="m" style="margin-top: 3px" type="radio"/><span><b>개별 관리</b><br/><span style="font-size: 14px; color: #444">반 배정 없이 학생별로 관리합니다.</span></span></label></div><h2 style="font-size: 19px; margin-top: 14px">기본 결제 방식</h2><div style="display: flex; gap: 36px; font-size: 16px"><label><input checked="" name="p" type="radio"/> 원장 일괄결제</label><label><input name="p" type="radio"/> 학부모 결제</label></div>
+<p style="font-size: 14px; color: #555">학생별로 결제 방식을 다르게 설정할 수 있습니다.</p><button class="b g p" style="margin-top: auto; align-self: flex-end; width: 220px">저장하기</button>
+</div>
+</section>
+<!-- 선생님 관리 -->
+<section id="s-Teacher" hidden>
+<div class="ttl"><div><h1>선생님 관리</h1><p>선생님 정보를 등록하고 담당 학생을 관리할 수 있습니다.</p></div><div class="right"><button class="b g p">선생님 등록</button></div></div><div class="card list"></div><div class="card det"></div>
+</section>
+<!-- 퇴사한 선생님 -->
+<section id="s-TeacherLeft" hidden>
+<div class="ttl"><div><h1>선생님 관리</h1><p>선생님 정보를 등록하고 담당 학생을 관리할 수 있습니다.</p></div><div class="right"><button class="b g p">선생님 등록</button></div></div><div class="card list"></div><div class="card det"></div>
+</section>
+<!-- 반 관리 -->
+<section id="s-ClassManage" hidden>
+<div class="ttl"><div><h1>반 관리</h1><p>반을 만들고 학생을 배정할 수 있습니다.</p></div><div class="right"><button class="b g p">반 등록</button></div></div><div class="card list"></div><div class="card det"></div>
+</section>
+<!-- 학생 요약 -->
+<section id="s-StudentSummary" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p></p></div><div class="right"></div></div><div class="card list"></div><div class="card det"><div class="hd"></div><div class="tabs"></div><div class="in"></div></div>
+</section>
+<!-- 학습관리 (Reading Spark) -->
+<section id="s-StudentStudy" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p></p></div><div class="right"></div></div><div class="card list"></div><div class="card det"><div class="hd"></div><div class="tabs"></div><div class="in"><div style="display: flex; align-items: center; gap: 14px; padding: 8px 18px; border: 1px solid #dde1e8; border-radius: 8px"><b>조회 교재</b><select aria-label="조회 교재" class="f" style="width: 270px"><option>Reading Spark 1 (현재 학습)</option></select><span style="flex: 1"></span><button class="b">리스닝 기록 보기</button><button class="b l">Monthly Report</button></div><div style="display: flex; align-items: center; gap: 10px"><button class="b l">콘텐츠 변경</button><span style="flex: 1; font-size: 14px; color: #444">이번 달 남은 변경 횟수 <b>2회</b></span><button class="b">변경 히스토리</button><button class="b">Pass 관리</button><button class="b">학습 결과 초기화</button></div><h2 style="font-size: 17px">유닛별 현황</h2><div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px"><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 1</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 2</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 3</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 4</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 2px solid #3893ff; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 5</b><br/><span class="s s3">진행중</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 6</b><br/><span class="s s2">미학습</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 7</b><br/><span class="s s2">미학습</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 8</b><br/><span class="s s2">미학습</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 9</b><br/><span class="s s2">미학습</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 10</b><br/><span class="s s2">미학습</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 11</b><br/><span class="s s2">미학습</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 12</b><br/><span class="s s2">미학습</span></button></div><h2 style="font-size: 17px; margin-top: 4px">Unit 5 레슨별 현황</h2><table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 20%">레슨</th><th scope="col" style="width: 20%">학습 상태</th><th scope="col" style="width: 20%">Result</th><th scope="col" style="width: 20%">녹음</th><th scope="col" style="width: 20%">피드백</th></tr></thead>
+<tbody>
+<tr><th scope="row">Lesson 1</th><td><span class="s s1">완료</span></td><td><button class="b l">보기</button></td><td><button class="b l">View</button></td><td><button class="b l">Feedback</button></td></tr>
+<tr><th scope="row">Lesson 2</th><td><span class="s s3">진행중</span></td><td><button class="b l">보기</button></td><td><button class="b l" disabled="">View</button></td><td><button class="b l" disabled="">Feedback</button></td></tr>
+<tr><th scope="row">Lesson 3</th><td><span class="s s2">미학습</span></td><td><button class="b l" disabled="">보기</button></td><td><button class="b l" disabled="">View</button></td><td><button class="b l" disabled="">Feedback</button></td></tr>
+<tr><th scope="row">Lesson 4</th><td><span class="s s2">미학습</span></td><td><button class="b l" disabled="">보기</button></td><td><button class="b l" disabled="">View</button></td><td><button class="b l" disabled="">Feedback</button></td></tr>
+</tbody></table><h2 style="font-size: 17px; margin-top: 4px">시험 결과</h2><div style="display: flex; gap: 12px"><div style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="flex: 1; line-height: 22px"><b style="font-size: 17px">Midterm</b><br/><span style="font-size: 14px; color: #555">Unit 6 이후</span></span><button class="b l" disabled="">Result</button></div><div style="flex: 1.6; display: flex; align-items: center; gap: 8px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="flex: 1; line-height: 22px"><b style="font-size: 17px">Final</b><br/><span style="font-size: 14px; color: #555">Unit 12 이후</span></span><span style="font-size: 15px; color: #6b7280; white-space: nowrap">Report 공개</span><button aria-checked="false" aria-label="학생에게 Report 공개" disabled="" role="switch" style="position: relative; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #c5cad3"><span style="position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9px; background: #fff"></span></button><span style="width: 4px"></span><button class="b l" disabled="">Result</button><button class="b l" disabled="">Report</button></div></div></div></div>
+</section>
+<!-- 학습관리 (Zoom) -->
+<section id="s-StudentStudyZoom" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p></p></div><div class="right"></div></div><div class="card list"></div><div class="card det"><div class="hd"></div><div class="tabs"></div><div class="in"><div style="display: flex; align-items: center; gap: 14px; padding: 8px 18px; border: 1px solid #dde1e8; border-radius: 8px"><b>조회 교재</b><select aria-label="조회 교재" class="f" style="width: 270px"><option>Zoom 2-2</option></select><span style="flex: 1"></span><button class="b">리스닝 기록 보기</button><button class="b l">Monthly Report</button></div><div style="display: flex; align-items: center; gap: 10px"><button class="b l">콘텐츠 변경</button><span style="flex: 1; font-size: 14px; color: #444">이번 달 남은 변경 횟수 <b>1회</b></span><button class="b">변경 히스토리</button><button class="b">Pass 관리</button><button class="b">학습 결과 초기화</button></div><h2 style="font-size: 17px">유닛별 현황</h2><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 1</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 2</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 3</b><br/><span class="s s1">완료</span></button><button style="height: 72px; border: 2px solid #3893ff; border-radius: 8px; background: #fff; color: #111; font-size: 15px; line-height: 28px"><b>Unit 4</b><br/><span class="s s1">완료</span></button></div><h2 style="font-size: 17px; margin-top: 4px">Unit 4 레슨별 현황</h2><table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 20%">레슨</th><th scope="col" style="width: 20%">학습 상태</th><th scope="col" style="width: 20%">Result</th><th scope="col" style="width: 20%">녹음</th><th scope="col" style="width: 20%">피드백</th></tr></thead>
+<tbody>
+<tr><th scope="row">Lesson 1</th><td><span class="s s1">완료</span></td><td><button class="b l">보기</button></td><td><button class="b l">View</button></td><td><button class="b l">Feedback</button></td></tr>
+<tr><th scope="row">Lesson 2</th><td><span class="s s1">완료</span></td><td><button class="b l">보기</button></td><td><button class="b l">View</button></td><td><button class="b l">Feedback</button></td></tr>
+<tr><th scope="row">Lesson 3</th><td><span class="s s1">완료</span></td><td><button class="b l">보기</button></td><td><button class="b l">View</button></td><td><button class="b l">Feedback</button></td></tr>
+<tr><th scope="row">Lesson 4</th><td><span class="s s1">완료</span></td><td><button class="b l">보기</button></td><td><button class="b l">View</button></td><td><button class="b l">Feedback</button></td></tr>
+<tr><th scope="row">Weekly Test</th><td><span class="s s1">완료</span></td><td><button class="b l">보기</button></td><td>-</td><td>-</td></tr>
+</tbody></table><h2 style="font-size: 17px; margin-top: 4px">시험 결과</h2><div style="display: flex; align-items: center; gap: 10px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="line-height: 22px"><b style="font-size: 17px">Monthly Test</b><br/><span style="font-size: 14px; color: #555">24 / 25</span></span><span style="flex: 1"></span><span style="font-size: 15px">Report 공개</span><button aria-checked="true" aria-label="학생에게 Report 공개" role="switch" style="position: relative; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #3893ff"><span style="position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 9px; background: #fff"></span></button><span style="width: 10px"></span><button class="b l">Result</button><button class="b l">Report</button></div></div></div>
+</section>
+<!-- 결제내역 -->
+<section id="s-StudentPayment" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p></p></div><div class="right"></div></div><div class="card list"></div><div class="card det"><div class="hd"></div><div class="tabs"></div><div class="in"></div></div>
+</section>
+<!-- Placement -->
+<section id="s-StudentPlacement" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p></p></div><div class="right"></div></div><div class="card list"></div><div class="card det"><div class="hd"></div><div class="tabs"></div><div class="in"></div></div>
+</section>
+<!-- 상담 기록 -->
+<section id="s-StudentConsult" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p></p></div><div class="right"></div></div><div class="card list"></div><div class="card det"><div class="hd"></div><div class="tabs"></div><div class="in"></div></div>
+</section>
+<!-- 퇴원 학생 -->
+<section id="s-StudentLeft" hidden>
+<div class="ttl"><div><h1>학생 관리</h1><p>학생별 기본 정보, 학습 현황 및 결제 내역을 관리할 수 있습니다.</p></div><div class="right"></div></div><div class="card list"></div><div class="card det"></div>
+</section>
+<!-- 콘텐츠 -->
+<section id="s-Content" hidden>
+<div class="ttl"><div><h1>콘텐츠</h1><p>과정과 교재를 선택해 학습 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="card" style="left:130px;width:220px;gap:7px">
+<h2 style="font-size: 17px">과정</h2><button class="it one" style="height:42px">전체 과정</button><button class="it one" style="height:42px">Step 0 Beginner</button><button class="it one on" style="height:42px">Step 1 Starter</button><button class="it one" style="height:42px">Step 1 파닉스 특강</button><button class="it one" style="height:42px">Step 2 Explorer</button><button class="it one" style="height:42px">Step 2 비바부 특강</button><button class="it one" style="height:42px">Step 3 Builder</button><button class="it one" style="height:42px">Step 4 Navigator</button><button class="it one" style="height:42px">Step 5 Communicator</button><button class="it one" style="height:42px">Step 6 Presenter</button><button class="it one" style="height:42px">Step 7 Leader</button>
+</div><div class="card" style="left:360px;width:240px;gap:9px">
+<h2 style="font-size: 17px">교재</h2><div class="books"></div>
+</div><div class="card" style="left:610px;width:650px;gap:14px">
+<div style="display: flex; align-items: baseline; gap: 10px"><h2 style="font-size: 24px">Reading Spark 1</h2><span style="font-size: 15px; color: #444">Step 1 Starter</span></div><h2 style="font-size: 17px">학습 자료</h2><div style="display: flex; flex-direction: column; gap: 7px"><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">E-book</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Teacher’s Guide</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Words List</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Weekly Test</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Monthly Test</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Oral Test</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Worksheet</b><button class="b">미리보기</button><button class="b">다운로드</button></div><div style="display: flex; align-items: center; gap: 8px; height: 54px; box-sizing: border-box; padding: 0 18px; border: 1px solid #dde1e8; border-radius: 8px"><b style="flex: 1; font-size: 16px">Answer Key</b><button class="b">미리보기</button><button class="b">다운로드</button></div></div>
+</div>
+</section>
+<!-- 주문·결제 원장 일괄결제 -->
+<section id="s-OrderOwner" hidden>
+<div class="ttl"><div><h1>주문·결제</h1><p></p></div><div class="right"></div></div><div class="card"></div>
+</section>
+<!-- 주문·결제 학부모 결제 -->
+<section id="s-OrderParent" hidden>
+<div class="ttl"><div><h1>주문·결제</h1><p></p></div><div class="right"></div></div><div class="card"></div>
+</section>
+<!-- 교재주문 (2안) -->
+<section id="s-Book" hidden>
+<div class="ttl"><div><h1>교재 관리</h1><p>결제한 콘텐츠와 배송받을 교재를 확인하세요.</p></div><div class="right"></div></div><div class="card"></div>
+</section>
+<!-- 배송 내역 -->
+<section id="s-Delivery" hidden>
+<div class="ttl"><div><h1>교재 관리</h1><p>결제한 콘텐츠와 배송받을 교재를 확인하세요.</p></div><div class="right"></div></div><div class="card" style="left:130px;width:1130px;gap:14px">
+<div class="tabs big"><button data-go="Book">교재주문</button><button class="on">배송 내역</button></div><div style="display: flex; align-items: center; gap: 10px"><input aria-label="시작일" class="f" style="width: 130px" type="text" value="2026.12.01"/>~<input aria-label="종료일" class="f" style="width: 130px" type="text" value="2026.12.31"/><select aria-label="배송 상태" class="f" style="width: 170px"><option>전체 배송 상태</option></select><span style="flex: 1"></span><input aria-label="학생명 또는 교재명 검색" class="f" placeholder="학생명 또는 교재명 검색" style="width: 240px" type="text"/></div>
+<div class="ship scroll"></div></div>
+</section>
+</main>
+</div>
+<!-- ===== 팝업 ===== -->
+<dialog id="p-AcademyEdit" aria-labelledby="h-AcademyEdit">
+<div style="width:500px;min-height:460px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-AcademyEdit" style="font-size:22px;line-height:32px">학원 정보 수정</h1></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학원명 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학원명" class="f" style="flex: 1" type="text" value="엘리아 영어학원"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">대표 전화</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="대표 전화" class="f" style="flex: 1" type="text" value="02-1234-5678"/></div></div><h2 style="font-size: 17px; padding-top: 14px; border-top: 1px solid #e1e5eb">배송 정보</h2><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">기본 주소 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; display: flex; gap: 8px"><input aria-label="기본 주소" class="f" style="flex: 1; min-width: 0" type="text" value="서울시 강남구 논현로 12"/><button class="b">주소 검색</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">상세 주소 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="상세 주소" class="f" placeholder="상세 주소를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">저장하기</button></div>
+</div>
+</dialog>
+<dialog id="p-ModeBlocked" aria-labelledby="h-ModeBlocked">
+<div style="width:460px;min-height:260px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ModeBlocked" style="font-size:22px;line-height:32px">개별 관리로 바꿀 수 없습니다</h1></div>
+<p>반에 배정된 학생이 21명 있습니다.<br/>반 관리에서 배정을 모두 해제한 뒤 다시 바꿔 주세요.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">닫기</button><button class="b g p" style="flex: 1">반 관리로 이동</button></div>
+</div>
+</dialog>
+<dialog id="p-TeacherRegister" aria-labelledby="h-TeacherRegister">
+<div style="width:520px;min-height:650px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-TeacherRegister" style="font-size:22px;line-height:32px">선생님 등록</h1></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">이름 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; display: flex; gap: 8px"><select aria-label="이름 언어" class="f" style="width: 84px"><option>영문</option><option>한글</option></select><input aria-label="이름" class="f" placeholder="이름을 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div></div><p style="margin: -10px 0 0 132px; font-size: 13px; line-height: 18px; color: #555">한글 5자, 영문 10자까지 입력할 수 있습니다.</p><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">성별 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div class="pick" style="display: flex; gap: 6px"><button class="b" style="padding: 0 13px">남</button><button class="b" style="padding: 0 13px">여</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">권한 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="권한" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">구분</b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; display: flex; gap: 8px"><select aria-label="구분 1" class="f" style="flex: 1; min-width: 0"><option>선택</option></select><select aria-label="구분 2" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">연락처 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="연락처" class="f" placeholder="연락처를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">최종학력</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="최종학력" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">아이디 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; display: flex; gap: 8px"><input aria-label="아이디" class="f" placeholder="영문·숫자 5~10자" style="flex: 1; min-width: 0" type="text"/><button class="b">중복체크</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">비밀번호 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="비밀번호" class="f" placeholder="비밀번호를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">등록하기</button></div>
+</div>
+</dialog>
+<dialog id="p-TeacherEdit" aria-labelledby="h-TeacherEdit">
+<div style="width:520px;min-height:568px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-TeacherEdit" style="font-size:22px;line-height:32px">선생님 정보 수정</h1></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">이름 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="이름" class="f" style="flex: 1" type="text" value="이서현"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">아이디</b><div style="flex: 1; min-width: 0; display: flex"><span class="sid">elateacher01</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">비밀번호</b><div style="flex: 1; min-width: 0; display: flex"><button class="b">비밀번호 초기화</button></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">성별 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div class="pick" style="display: flex; gap: 6px"><button class="b" style="padding: 0 13px">남</button><button class="b l" style="padding: 0 13px">여</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">구분</b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; display: flex; gap: 8px"><select aria-label="구분 1" class="f" style="flex: 1; min-width: 0"><option>선택</option></select><select aria-label="구분 2" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">연락처 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="연락처" class="f" style="flex: 1" type="text" value="010-1234-5678"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">최종학력</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="최종학력" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">저장하기</button></div>
+</div>
+</dialog>
+<dialog id="p-TeacherAssign" aria-labelledby="h-TeacherAssign">
+<div style="width:720px;min-height:580px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-TeacherAssign" style="font-size:22px;line-height:32px">담당 학생 관리</h1><p style="font-weight:700;color:#1768c2">이서현 선생님</p></div>
+<div style="display: flex; gap: 14px; align-items: center"><div style="flex: 1; padding: 16px; border: 1px solid #c3cad6; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; font-size: 15px"><div style="display: flex; justify-content: space-between"><b>미배정 학생 5명</b></div><input aria-label="학생명 및 ID 검색" class="f" placeholder="학생명 및 ID 검색" style="width: 100%" type="text"/><label style="display: flex; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #e1e5eb"><input type="checkbox"/>전체 선택</label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">오지우</b><span style="font-size: 13px; color: #555">elastudent08</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">윤하늘</b><span style="font-size: 13px; color: #555">elastudent09</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">김하율</b><span style="font-size: 13px; color: #555">elastudent10</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">박민재</b><span style="font-size: 13px; color: #555">elastudent11</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">양준호</b><span style="font-size: 13px; color: #555">elastudent12</span></label></div><div style="display: flex; flex-direction: column; gap: 10px"><button class="b" disabled="">배정 →</button><button class="b p">← 해제</button></div><div style="flex: 1; padding: 16px; border: 1px solid #c3cad6; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; font-size: 15px"><div style="display: flex; justify-content: space-between"><b>담당 학생 6명</b><b style="color: #1768c2">2명 선택</b></div><input aria-label="학생명 및 ID 검색" class="f" placeholder="학생명 및 ID 검색" style="width: 100%" type="text"/><label style="display: flex; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #e1e5eb"><input type="checkbox"/>전체 선택</label><label style="display: flex; align-items: center; gap: 10px"><input checked="" type="checkbox"/><b style="flex: 1">박서연</b><span style="font-size: 13px; color: #555">elastudent02</span></label><label style="display: flex; align-items: center; gap: 10px"><input checked="" type="checkbox"/><b style="flex: 1">이도현</b><span style="font-size: 13px; color: #555">elastudent03</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">정하린</b><span style="font-size: 13px; color: #555">elastudent04</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">최도윤</b><span style="font-size: 13px; color: #555">elastudent05</span></label><label style="display: flex; align-items: center; gap: 10px"><input type="checkbox"/><b style="flex: 1">김민지</b><span style="font-size: 13px; color: #555">elastudent06</span></label></div></div><p style="font-size: 14px; color: #444">배정을 해제해도 학습 기록과 결제 내역은 유지됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g c" style="width: 110px">취소</button><button class="b g p" style="width: 180px">변경 사항 저장</button></div>
+</div>
+</dialog>
+<dialog id="p-TeacherLeave" aria-labelledby="h-TeacherLeave">
+<div style="width:460px;min-height:400px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-TeacherLeave" style="font-size:22px;line-height:32px">퇴사 처리</h1><p style="font-weight:700;color:#1768c2">이서현 선생님</p></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">담당 학생</b><div style="flex: 1; min-width: 0; display: flex"><span class="cnt">6명</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">인계할 선생님</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="인계할 선생님" class="f" style="flex: 1"><option>박지은</option><option>최민정</option><option>미배정으로 두기</option></select></div></div><p style="font-size: 14px; line-height: 22px; color: #555">퇴사 처리하면 이 계정으로 로그인할 수 없습니다.<br/>계정은 삭제되지 않으며 나중에 다시 활성화할 수 있습니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">퇴사 처리</button></div>
+</div>
+</dialog>
+<dialog id="p-TeacherReactivate" aria-labelledby="h-TeacherReactivate">
+<div style="width:460px;min-height:270px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-TeacherReactivate" style="font-size:22px;line-height:32px">계정 재활성화</h1><p style="font-weight:700;color:#1768c2">윤지호 · elateacher04</p></div>
+<p>기존 아이디로 다시 로그인할 수 있습니다.<br/>담당 학생은 새로 배정해야 합니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">재활성화</button></div>
+</div>
+</dialog>
+<dialog id="p-ClassRegister" aria-labelledby="h-ClassRegister">
+<div style="width:500px;min-height:660px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ClassRegister" style="font-size:22px;line-height:32px">반 등록</h1></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">반 이름 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="반 이름" class="f" placeholder="반 이름을 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">담당 선생님 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="담당 선생님" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">대상 학년</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="대상 학년" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">수업 요일 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div class="pick" style="display: flex; gap: 6px"><button class="b l" style="padding: 0 13px">월</button><button class="b" style="padding: 0 13px">화</button><button class="b" style="padding: 0 13px">수</button><button class="b" style="padding: 0 13px">목</button><button class="b" style="padding: 0 13px">금</button></div></div></div><h2 style="font-size: 17px; padding-top: 14px; border-top: 1px solid #e1e5eb">수업 레벨 정보</h2><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학습 레벨 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="학습 레벨" class="f" style="flex: 1; min-width: 0"><option>Starter</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학습 교재 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="학습 교재" class="f" style="flex: 1; min-width: 0"><option>Reading Spark 1</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">수업 월 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="수업 월" class="f" style="flex: 1; min-width: 0"><option>2027년 1월</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">수업 기간</b><div style="flex: 1; min-width: 0; display: flex">2027. 01. 01 ~ 2027. 01. 31</div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">등록하기</button></div>
+</div>
+</dialog>
+<dialog id="p-ClassEdit" aria-labelledby="h-ClassEdit">
+<div style="width:460px;min-height:430px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ClassEdit" style="font-size:22px;line-height:32px">반 정보 수정</h1></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">반 이름</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="반 이름" class="f" style="flex: 1" type="text" value="초등 A반"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">담당 선생님</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="담당 선생님" class="f" style="width: 268px"><option>박지은</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학습 콘텐츠</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="학습 콘텐츠" class="f" style="width: 268px"><option>Zoom 2-3</option></select></div></div><p style="font-size: 14px; line-height: 22px; color: #555">학습 콘텐츠는 주문할 때 기본으로 선택됩니다.<br/>학생별로 다르게 주문하면 그 학생에게 주문한 콘텐츠가 적용됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">변경사항 저장</button></div>
+</div>
+</dialog>
+<dialog id="p-ClassMove" aria-labelledby="h-ClassMove">
+<div style="width:460px;min-height:310px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ClassMove" style="font-size:22px;line-height:32px">반이동</h1><p style="font-weight:700;color:#1768c2">김지민, 이도현</p></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">현재 반</b><div style="flex: 1; min-width: 0; display: flex"><span class="now">초등 A반</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">이동할 반 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="이동할 반" class="f" style="flex: 1; min-width: 0"><option>초등 B반</option></select></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">2명 이동</button></div>
+</div>
+</dialog>
+<dialog id="p-ClassUnassign" aria-labelledby="h-ClassUnassign">
+<div style="width:460px;min-height:270px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ClassUnassign" style="font-size:22px;line-height:32px">배정 해제</h1><p style="font-weight:700;color:#1768c2">김지민, 이도현</p></div>
+<p>초등 A반에서 배정을 해제할까요?<br/>학습 기록과 결제 내역은 유지됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">2명 해제</button></div>
+</div>
+</dialog>
+<dialog id="p-ClassDelete" aria-labelledby="h-ClassDelete">
+<div style="width:460px;min-height:270px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ClassDelete" style="font-size:22px;line-height:32px">반 삭제</h1><p style="font-weight:700;color:#1768c2">초등 D반</p></div>
+<p>이 반을 삭제할까요?<br/>학생이 없는 반만 삭제할 수 있습니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">삭제</button></div>
+</div>
+</dialog>
+<dialog id="p-StudentRegister" aria-labelledby="h-StudentRegister">
+<div style="width:900px;min-height:570px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-StudentRegister" style="font-size:22px;line-height:32px">학생 등록</h1></div>
+<div style="display: flex; gap: 40px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">이름 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; display: flex; gap: 8px"><select aria-label="이름 언어" class="f" style="width: 84px"><option>영문</option><option>한글</option></select><input aria-label="이름" class="f" placeholder="이름을 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">생년월일 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; display: flex; gap: 6px"><select aria-label="년" class="f" style="flex: 1; min-width: 0"><option>년</option></select><select aria-label="월" class="f" style="flex: 1; min-width: 0"><option>월</option></select><select aria-label="일" class="f" style="flex: 1; min-width: 0"><option>일</option></select></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">성별 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div class="pick" style="display: flex; gap: 6px"><button class="b" style="padding: 0 13px">남</button><button class="b" style="padding: 0 13px">여</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학교</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학교" class="f" placeholder="학교를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학년 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="학년" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학부모 연락처 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학부모 연락처" class="f" placeholder="연락처를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학생 연락처</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학생 연락처" class="f" placeholder="연락처를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div></div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학습 레벨</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="학습 레벨" class="f" style="flex: 1; min-width: 0"><option>전체</option></select></div></div><div class="only-class" style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">수강반</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="수강반" class="f" style="flex: 1; min-width: 0"><option>미배정반</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">아이디 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; min-width: 0; display: flex; gap: 8px"><input aria-label="아이디" class="f" placeholder="영문·숫자 5~10자" style="flex: 1; min-width: 0" type="text"/><button class="b">중복체크</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">비밀번호 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="비밀번호" class="f" placeholder="비밀번호를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div><div class="terms" style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #e1e5eb"><label style="display: flex; gap: 10px"><input style="margin-top: 3px" type="checkbox"/><b>전체 약관 동의</b></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox"/><span style="flex: 1">(필수) 개인정보 처리방침</span><a href="#terms">약관보기</a></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox"/><span style="flex: 1">(필수) 그 외 필수 약관</span><a href="#terms">약관보기</a></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox"/><span style="flex: 1">(선택) 개인정보 제3자 제공 동의</span><a href="#terms">약관보기</a></label></div></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="width: 200px">등록하기</button></div>
+</div>
+</dialog>
+<dialog id="p-ConsentSend" aria-labelledby="h-ConsentSend">
+<div style="width:460px;min-height:330px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ConsentSend" style="font-size:22px;line-height:32px">보호자 동의</h1></div>
+<p>만 14세 미만 학생은 보호자가 동의해야 로그인할 수 있습니다. 학부모 연락처로 동의 링크를 보낼까요?</p><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학생</b><div style="flex: 1; min-width: 0; display: flex"><span class="nm">송예린</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학부모 연락처</b><div style="flex: 1; min-width: 0; display: flex"><span class="tel">010-****-3344</span></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">나중에</button><button class="b g p" style="flex: 1">동의 링크 발송</button></div>
+</div>
+</dialog>
+<dialog id="p-StudentEdit" aria-labelledby="h-StudentEdit">
+<div style="width:900px;min-height:460px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-StudentEdit" style="font-size:22px;line-height:32px">학생 정보 수정</h1></div>
+<div style="display: flex; gap: 40px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">이름 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="이름" class="f" style="flex: 1; min-width: 0" type="text" value="김지민"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">생년월일 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div style="flex: 1; display: flex; gap: 6px"><select aria-label="년" class="f" style="flex: 1; min-width: 0"><option>2017</option></select><select aria-label="월" class="f" style="flex: 1; min-width: 0"><option>3</option></select><select aria-label="일" class="f" style="flex: 1; min-width: 0"><option>12</option></select></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">성별 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><div class="pick" style="display: flex; gap: 6px"><button class="b" style="padding: 0 13px">남</button><button class="b l" style="padding: 0 13px">여</button></div></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학교</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학교" class="f" style="flex: 1; min-width: 0" type="text" value="엘리아초등학교"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학년 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="학년" class="f" style="flex: 1; min-width: 0"><option>초등 3학년</option></select></div></div></div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">아이디</b><div style="flex: 1; min-width: 0; display: flex"><span class="sid">elastudent01</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">비밀번호</b><div style="flex: 1; min-width: 0; display: flex"><button class="b">비밀번호 초기화</button></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학부모 연락처 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학부모 연락처" class="f" style="flex: 1; min-width: 0" type="text" value="010-1234-2345"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">학생 연락처</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="학생 연락처" class="f" placeholder="연락처를 입력해 주세요" style="flex: 1; min-width: 0" type="text"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">보호자 동의</b><div style="flex: 1; min-width: 0; display: flex"><span class="agr">동의 완료 (2026. 11. 18)</span></div></div></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="width: 200px">저장하기</button></div>
+</div>
+</dialog>
+<dialog id="p-ClassChange" aria-labelledby="h-ClassChange">
+<div style="width:460px;min-height:310px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ClassChange" style="font-size:22px;line-height:32px">반 변경</h1><p style="font-weight:700;color:#1768c2">박서연</p></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">현재 반</b><div style="flex: 1; min-width: 0; display: flex"><span class="now">초등 A반</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">변경할 반 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="변경할 반" class="f" style="flex: 1; min-width: 0"><option>초등 B반</option></select></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">변경하기</button></div>
+</div>
+</dialog>
+<dialog id="p-ContentChange" aria-labelledby="h-ContentChange">
+<div style="width:460px;min-height:630px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ContentChange" style="font-size:22px;line-height:32px">콘텐츠 변경</h1><p style="font-weight:700;color:#1768c2">최도윤</p></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">현재 콘텐츠</b><div style="flex: 1; min-width: 0; display: flex"><span class="now">Zoom 2-3</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">변경 콘텐츠 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="변경 콘텐츠" class="f" style="flex: 1; min-width: 0"><option>Zoom 2-2</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">적용일 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="적용일" class="f" style="flex: 1" type="text" value="2026.12.31"/></div></div><div class="only-class" style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">반 이동 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="반 이동" class="f" style="flex: 1; min-width: 0"><option>초등 B반</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">변경 사유 <span style="color: #c02626">*</span></b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="변경 사유" class="f" style="flex: 1; min-width: 0"><option>상위/하위 반 이동</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">복습 레벨</b><div style="flex: 1; min-width: 0; display: flex"><span class="rev">Zoom 2-1 외 1개</span></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">남은 횟수</b><div style="flex: 1; min-width: 0; display: flex"><span class="cnt">1회 (변경 후 0회)</span></div></div><p style="font-size: 14px; line-height: 22px; color: #555">끝내지 못한 교재가 복습 범위에서 벗어나면 이어서 학습할 수 없습니다. 지금까지의 학습 기록은 유지됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">변경하기</button></div>
+</div>
+</dialog>
+<dialog id="p-ChangeHistory" aria-labelledby="h-ChangeHistory">
+<div style="width:760px;min-height:380px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ChangeHistory" style="font-size:22px;line-height:32px">변경 히스토리</h1><p style="font-weight:700;color:#1768c2">최도윤</p></div>
+<table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 18%">적용일</th><th scope="col" style="width: 27%">변경 전</th><th scope="col" style="width: 27%">변경 후</th><th scope="col" style="width: 28%">변경 사유</th></tr></thead>
+<tbody>
+<tr><th scope="row">2026. 12. 14</th><td>Zoom 2-2<br/>초등 B반</td><td>Zoom 2-3<br/>초등 A반</td><td>상위/하위 반 이동</td></tr>
+<tr><th scope="row">2026. 11. 09</th><td>Zoom 2-1<br/>초등 B반</td><td>Zoom 2-2<br/>초등 B반</td><td>상위/하위 반 이동</td></tr>
+</tbody></table>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g p" style="width: 120px">닫기</button></div>
+</div>
+</dialog>
+<dialog id="p-PassManage" aria-labelledby="h-PassManage">
+<div style="width:460px;min-height:470px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-PassManage" style="font-size:22px;line-height:32px">Pass 관리</h1><p style="font-weight:700;color:#1768c2">김지민 | Reading Spark 1</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #3893ff; border-radius: 8px"><input checked="" name="ps" style="margin-top: 3px" type="radio"/><span><b>레슨 Pass</b></span></label><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #d5dae3; border-radius: 8px"><input name="ps" style="margin-top: 3px" type="radio"/><span><b>유닛 전체 Pass</b></span></label><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #d5dae3; border-radius: 8px"><input name="ps" style="margin-top: 3px" type="radio"/><span><b>교재 전체 Pass</b></span></label></div><div style="display: flex; gap: 12px"><select aria-label="유닛" class="f" style="width: 194px"><option>Unit 5</option></select><select aria-label="레슨" class="f" style="width: 194px"><option>Lesson 2</option></select></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">Pass 적용</button></div>
+</div>
+</dialog>
+<dialog id="p-ResultResetLesson" aria-labelledby="h-ResultResetLesson">
+<div style="width:460px;min-height:370px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ResultResetLesson" style="font-size:22px;line-height:32px">학습 결과 초기화</h1><p style="font-weight:700;color:#1768c2">김지민 | Reading Spark 1</p></div>
+<div class="tabs"><button class="on">Result</button><button>Report</button></div><div style="display: flex; gap: 12px"><select aria-label="유닛" class="f" style="width: 194px"><option>Unit 5</option></select><select aria-label="레슨" class="f" style="width: 194px"><option>Lesson 1</option></select></div><p style="font-size: 14px; color: #444">초기화는 학생당 월 1회 가능합니다. 이번 달 남은 횟수 1회</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">초기화</button></div>
+</div>
+</dialog>
+<dialog id="p-ResultReset" aria-labelledby="h-ResultReset">
+<div style="width:460px;min-height:420px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ResultReset" style="font-size:22px;line-height:32px">학습 결과 초기화</h1><p style="font-weight:700;color:#1768c2">이도현 | Reading Spark 1</p></div>
+<div class="tabs"><button>Result</button><button class="on">Report</button></div><div style="display: flex; flex-direction: column; gap: 10px"><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #3893ff; border-radius: 8px"><input checked="" name="rs" style="margin-top: 3px" type="radio"/><span><b>Midterm Test</b></span></label><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #d5dae3; border-radius: 8px"><input name="rs" style="margin-top: 3px" type="radio"/><span><b>Final Test</b></span></label></div><p style="font-size: 14px; color: #444">초기화는 학생당 월 1회 가능합니다. 이번 달 남은 횟수 1회</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">초기화</button></div>
+</div>
+</dialog>
+<dialog id="p-ListeningRecord" aria-labelledby="h-ListeningRecord">
+<div style="width:820px;min-height:595px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ListeningRecord" style="font-size:22px;line-height:32px">리스닝 기록</h1><p style="font-weight:700;color:#1768c2">김지민</p></div>
+<div style="display: flex; gap: 20px"><div class="opt" style="width: 170px; display: flex; flex-direction: column; gap: 6px"><button class="it one" style="height:34px">레벨 1</button><button class="it one" style="height:34px">레벨 2</button><button class="it one on" style="height:34px">레벨 3</button><button class="it one" style="height:34px">레벨 4</button><button class="it one" style="height:34px">레벨 5</button><button class="it one" style="height:34px">레벨 6</button><button class="it one" style="height:34px">레벨 7</button><button class="it one" style="height:34px">레벨 8</button><button class="it one" style="height:34px">레벨 9</button><button class="it one" style="height:34px">레벨 10</button></div><div style="flex: 1; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: center"><b class="lvt" style="flex: 1">레벨 3 · 완료한 Day 3개</b><button class="b">별 기준</button></div><table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 25%">Day</th><th scope="col" style="width: 25%">Question</th><th scope="col" style="width: 25%">Fill in</th><th scope="col" style="width: 25%">별</th></tr></thead>
+<tbody>
+<tr><th scope="row">Day 3</th><td>10 / 10</td><td>100점</td><td><span aria-label="별 3개" role="img" style="letter-spacing: 2px; color: #b26a00">★★★<span style="color: #8a93a3"></span></span></td></tr>
+<tr><th scope="row">Day 2</th><td>9 / 10</td><td>94점</td><td><span aria-label="별 2개" role="img" style="letter-spacing: 2px; color: #b26a00">★★<span style="color: #8a93a3">☆</span></span></td></tr>
+<tr><th scope="row">Day 1</th><td>7 / 10</td><td>80점</td><td><span aria-label="별 1개" role="img" style="letter-spacing: 2px; color: #b26a00">★<span style="color: #8a93a3">☆☆</span></span></td></tr>
+</tbody></table><p style="font-size: 14px; line-height: 22px; color: #555">Question은 첫 시도에 맞힌 문제 수, Fill in은 빈칸 채우기 평균 점수입니다.</p></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g p" style="width: 120px">닫기</button></div>
+</div>
+</dialog>
+<dialog id="p-PayDetail" aria-labelledby="h-PayDetail">
+<div style="width:520px;min-height:475px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-PayDetail" style="font-size:22px;line-height:32px">결제 상세</h1><p style="font-weight:700;color:#1768c2">김지민 · 학부모 결제</p></div>
+<div style="display: flex; justify-content: space-between"><span>링크 발송일</span><span>2026. 11. 24</span></div><div style="display: flex; justify-content: space-between"><span>결제일</span><span>2026. 11. 25</span></div><table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 30%">기준 월</th><th scope="col" style="width: 40%">항목</th><th scope="col" style="width: 30%">금액</th></tr></thead>
+<tbody>
+<tr><th scope="row">2026. 12</th><td>콘텐츠 비용</td><td>38,000원</td></tr>
+<tr><th scope="row">2026. 11</th><td>콘텐츠 비용(신규)</td><td>12,000원</td></tr>
+</tbody></table><div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 0; border-top: 0"><b>총 결제 금액</b><b style="font-size: 24px; color: #1768c2">50,000원</b></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g p" style="width: 120px">닫기</button></div>
+</div>
+</dialog>
+<dialog id="p-PlacementSend" aria-labelledby="h-PlacementSend">
+<div style="width:640px;min-height:430px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-PlacementSend" style="font-size:22px;line-height:32px">레벨 테스트 선택</h1><p style="font-weight:700;color:#1768c2">김지민</p></div>
+<div style="display: flex; gap: 16px"><div class="opt" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><b>테스트 유형</b><button class="it one" style="height:42px">L0 (Phonics)</button><button class="it one on" style="height:42px">L1</button><button class="it one" style="height:42px">L2</button><button class="it one" style="height:42px">L3</button></div><div class="opt" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><b>학년</b><button class="it one" style="height:42px">예비초등학생</button><button class="it one on" style="height:42px">초등 1~2학년</button><button class="it one" style="height:42px">초등 3~4학년</button><button class="it one" style="height:42px">초등 5~6학년</button></div><div class="opt" style="flex: 1; display: flex; flex-direction: column; gap: 8px"><b>학습 기간</b><button class="it one" style="height:42px">6개월 미만</button><button class="it one on" style="height:42px">6개월~1년 미만</button><button class="it one" style="height:42px">1년~2년 미만</button><button class="it one" style="height:42px">2년~3년 미만</button></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">전송하기</button></div>
+</div>
+</dialog>
+<dialog id="p-PlacementReset" aria-labelledby="h-PlacementReset">
+<div style="width:460px;min-height:270px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-PlacementReset" style="font-size:22px;line-height:32px">테스트 초기화</h1><p style="font-weight:700;color:#1768c2">김지민</p></div>
+<p>다시 응시하면 이전 응시 기록이 사라집니다.<br/>계속할까요?</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">초기화</button></div>
+</div>
+</dialog>
+<dialog id="p-ConsultRegister" aria-labelledby="h-ConsultRegister">
+<div style="width:500px;min-height:480px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-ConsultRegister" style="font-size:22px;line-height:32px">상담 등록</h1><p style="font-weight:700;color:#1768c2">김지민</p></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">구분</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="구분" class="f" style="flex: 1; min-width: 0"><option>선택</option></select></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">상담일자</b><div style="flex: 1; min-width: 0; display: flex"><input aria-label="상담일자" class="f" style="flex: 1" type="text" value="2026.12.31"/></div></div><div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">상담자</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="상담자" class="f" style="flex: 1; min-width: 0"><option>박지은</option></select></div></div><div style="display: flex; gap: 12px"><b style="width: 120px; flex: none">상담내역</b><textarea aria-label="상담내역" placeholder="상담 내용을 입력해 주세요" style="flex: 1; min-width: 0; height: 110px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #c3cad6; border-radius: 6px;  font-size: 15px; resize: none"></textarea></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">등록하기</button></div>
+</div>
+</dialog>
+<dialog id="p-StudentLeave" aria-labelledby="h-StudentLeave">
+<div style="width:460px;min-height:430px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-StudentLeave" style="font-size:22px;line-height:32px">퇴원 처리</h1><p style="font-weight:700;color:#1768c2">김지민</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #3893ff; border-radius: 8px"><input checked="" name="lv" style="margin-top: 3px" type="radio"/><span><b>이용 기간 종료 후 퇴원</b><br/><span style="font-size: 14px; color: #444">2026년 12월 31일까지 이용</span></span></label><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #d5dae3; border-radius: 8px"><input name="lv" style="margin-top: 3px" type="radio"/><span><b>즉시 퇴원</b><br/><span style="font-size: 14px; color: #444">남은 기간은 환불되지 않으며 바로 이용할 수 없습니다.</span></span></label></div><p style="font-size: 14px; line-height: 22px; color: #555">아직 배송 접수되지 않은 교재는 배송에서 제외됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">퇴원 처리</button></div>
+</div>
+</dialog>
+<dialog id="p-StudentRejoin" aria-labelledby="h-StudentRejoin">
+<div style="width:460px;min-height:300px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-StudentRejoin" style="font-size:22px;line-height:32px">재등록</h1><p style="font-weight:700;color:#1768c2">강민서 · elastudent20</p></div>
+<p>다음 달 주문부터 다시 이용할 수 있습니다.<br/>다음 달 1일까지는 학습이 잠겨 있습니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">재등록</button></div>
+</div>
+</dialog>
+<dialog id="p-BulkChange" aria-labelledby="h-BulkChange">
+<div style="width:460px;min-height:430px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-BulkChange" style="font-size:22px;line-height:32px">교재 일괄 변경</h1><p style="font-weight:700;color:#1768c2">선택 학생 3명</p></div>
+<div style="display: flex; align-items: center; gap: 12px"><b style="width: 120px; flex: none">변경할 교재</b><div style="flex: 1; min-width: 0; display: flex"><select aria-label="변경할 교재" class="f" style="flex: 1; min-width: 0"><option>Zoom 3</option></select></div></div><div><div style="display: flex; padding: 10px 0; border-bottom: 1px solid #e1e5eb; font-size: 15px"><b style="width: 90px">최하린</b><span style="flex: 1; color: #555">Zoom 2</span><span style="width: 30px">→</span><span style="flex: 1">Zoom 3</span></div><div style="display: flex; padding: 10px 0; border-bottom: 1px solid #e1e5eb; font-size: 15px"><b style="width: 90px">정우진</b><span style="flex: 1; color: #555">Zoom 2</span><span style="width: 30px">→</span><span style="flex: 1">Zoom 3</span></div><div style="display: flex; padding: 10px 0; border-bottom: 1px solid #e1e5eb; font-size: 15px"><b style="width: 90px">신유나</b><span style="flex: 1; color: #555">Zoom 2</span><span style="width: 30px">→</span><span style="flex: 1">Zoom 3</span></div></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">일괄 변경</button></div>
+</div>
+</dialog>
+<dialog id="p-Plan1Confirm" aria-labelledby="h-Plan1Confirm">
+<div style="width:460px;min-height:400px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div>
+<h1 id="h-Plan1Confirm" style="font-size:22px;line-height:32px">주문 확인</h1>
+<p style="font-weight:700;color:#1768c2">원장 일괄결제 · 학생 35명</p>
+</div>
+<div style="display: flex; justify-content: space-between"><b>배송 교재</b><b>33권</b></div>
+<div style="padding-top: 16px; border-top: 1px solid #d5dae3; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">결제 명세</h2>
+<div style="display: flex; justify-content: space-between"><span>2026년 12월</span><span>12,000원</span></div>
+<div style="display: flex; justify-content: space-between"><span>2027년 1월</span><span>1,330,000원</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-weight: 700"><span>총 결제 금액</span><span style="font-size: 24px; color: #2080f0">1,342,000원</span></div>
+</div>
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button class="b g c" style="width:120px">취소</button>
+<button class="b g p" style="flex:1">1,342,000원 결제하기</button>
+</div>
+</div>
+</dialog>
+<dialog id="p-Order2Confirm" aria-labelledby="h-Order2Confirm">
+<div style="width:460px;min-height:330px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-Order2Confirm" style="font-size:22px;line-height:32px">결제 확인</h1><p style="font-weight:700;color:#1768c2">원장 일괄결제 · 학생 35명</p></div>
+<div style="display: flex; justify-content: space-between"><span>2026년 12월</span><span>12,000원</span></div><div style="display: flex; justify-content: space-between"><span>2027년 1월</span><span>1,330,000원</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid #d5dae3"><b>총 결제 금액</b><b style="font-size: 24px; color: #1768c2">1,342,000원</b></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">1,342,000원 결제하기</button></div>
+</div>
+</dialog>
+<dialog id="p-LinkSend" aria-labelledby="h-LinkSend">
+<div style="width:460px;min-height:350px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-LinkSend" style="font-size:22px;line-height:32px">결제 링크 일괄 발송</h1><p style="font-weight:700;color:#1768c2">선택 학생 2명</p></div>
+<p>학부모 연락처로 결제 링크를 보냅니다.</p><div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid #d5dae3"><b>결제 요청 금액</b><b style="font-size: 24px; color: #1768c2">88,000원</b></div><p style="font-size: 14px; line-height: 22px; color: #555">3일 안에 결제하지 않으면 새 링크를 한 번 더 보냅니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">2명에게 발송</button></div>
+</div>
+</dialog>
+<dialog id="p-LinkResend" aria-labelledby="h-LinkResend">
+<div style="width:460px;min-height:300px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-LinkResend" style="font-size:22px;line-height:32px">결제 링크 재발송</h1><p style="font-weight:700;color:#1768c2">박민재 · 38,000원</p></div>
+<p>새 결제 링크를 보낼까요?<br/>이전에 보낸 링크는 사용할 수 없게 됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">재발송</button></div>
+</div>
+</dialog>
+<dialog id="p-LinkCancel" aria-labelledby="h-LinkCancel">
+<div style="width:460px;min-height:320px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-LinkCancel" style="font-size:22px;line-height:32px">결제 링크 발송 취소</h1><p style="font-weight:700;color:#1768c2">박민재 · 38,000원</p></div>
+<p>보낸 링크를 사용할 수 없게 하고 미발송으로 되돌립니다.<br/>교재를 수정한 뒤 다시 보낼 수 있습니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">닫기</button><button class="b g p" style="flex: 1">발송 취소</button></div>
+</div>
+</dialog>
+<dialog id="p-Plan2Confirm" aria-labelledby="h-Plan2Confirm">
+<div style="width:460px;min-height:505px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div>
+<h1 id="h-Plan2Confirm" style="font-size:22px;line-height:32px">교재 주문 확인</h1>
+<p style="font-weight:700;color:#1768c2">선택 학생 2명</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">주문 교재</h2>
+<div style="display: flex; justify-content: space-between"><span>Reading Spark 1</span><span>1권</span></div>
+<div style="display: flex; justify-content: space-between"><span>Zoom 1</span><span>1권</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-weight: 700"><span>총 수량</span><span style="font-size: 24px; color: #2080f0">2권</span></div>
+</div>
+<div style="padding-top: 16px; border-top: 1px solid #d5dae3; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 16px">배송지</h2>
+<span>엘리아 영어학원</span>
+<span style="color: #444">서울시 강남구 논현로 12</span>
+</div>
+<p style="margin: 0; font-size: 14px; color: #555">주문 후 남는 미주문 학생 6명</p>
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button class="b g c" style="width:120px">취소</button>
+<button class="b g p" style="flex:1">2권 주문하기</button>
+</div>
+</div>
+</dialog>
+<dialog id="p-DeliveryStudents" aria-labelledby="h-DeliveryStudents">
+<div style="width:460px;min-height:430px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-DeliveryStudents" style="font-size:22px;line-height:32px">Reading Spark 1</h1><p style="font-weight:700;color:#1768c2">12권 · 학생 12명</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">정하린</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">박서연</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">최도윤</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">김민지</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">오지우</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">김하율</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">박민재</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">양준호</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">송예린</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">정우진</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">최민준</span><span style="padding: 10px 0; border: 1px solid #e3e7ed; border-radius: 8px; text-align: center; font-size: 15px">김민준</span></div>
+<div style="margin-top: auto; display: flex; gap: 10px"><span style="flex: 1"></span><button class="b g p" style="width: 120px">닫기</button></div>
+</div>
+</dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script>
+/* 엘라버스 LMS 리뉴얼 시안. 서버 연결 없음, 예시 데이터는 이 파일 안에만 있음 */
+{
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), won=n=>n.toLocaleString('ko-KR')+'원';
+
+/* ---------- 예시 데이터 ---------- */
+const RS=['Reading Spark 1','Reading Spark 2','Reading Spark 3','Reading Spark 4'], ZM=['Zoom 1','Zoom 2','Zoom 3'], ZL=['Zoom 2-1','Zoom 2-2','Zoom 2-3'];
+const BOOKS=[...RS,...ZM];
+const A='김지민 박서연 이도현 한지우 윤하늘 이서현 정우진 최민준'.split(' ');
+const NONE='김민준 오지훈 송예린'.split(' ');
+const OWN='정하린 김도윤 이서연 박지민 최하린 정우진 신유나 이도현 최도윤 김민지 강서우 고은찬 권나은 남도현 류하은 문지호 배수아 백준서 서다은 손예준 신하람 안지유 오태윤 유하진 윤서아 임건우 장하윤 전시우 정유찬 조아인 주현우 차은우 채원빈 홍지아 황민재'.split(' ');
+const PAR='오지우 윤하늘 김하율 박민재 양준호 한지우 송예린 김지민 박서연 이서현 최민준 김민준 오지훈 노윤서 하도윤'.split(' ');
+const IDS='김지민 박서연 이도현 정하린 최도윤 김민지 한지우 오지우 윤하늘 김하율 박민재 양준호 이서현 정우진 최민준 김민준 오지훈 송예린'.split(' ');
+const TEL=['2345','5678','9012','3456','7890','1122','3344'];
+const init=()=>{
+  const names=[...IDS,...OWN.concat(PAR).filter(n=>!IDS.includes(n))]; let k=0,m=0;
+  const st={'박민재':'결제 대기','양준호':'재발송됨','한지우':'결제 완료','송예린':'결제 완료','박서연':'결제 대기'};
+  return {plan:1,mode:'class',role:'owner',late:'ok',cur:'김지민',cls:'초등 A반',tch:'이서현',filt:'전체 학생',
+    acad:{n:'엘리아 영어학원',tel:'02-1234-5678',addr:'서울시 강남구 논현로 12',sub:''},
+    teachers:[{n:'이서현',id:'elateacher01'},{n:'박지은',id:'elateacher02'},{n:'최민정',id:'elateacher03'},{n:'윤지호',id:'elateacher04',off:'2026. 11. 30'}],
+    classes:[{n:'초등 A반',t:'박지은',c:'Zoom 2-3'},{n:'초등 B반',t:'이서현',c:'Zoom 2-2'},{n:'초등 C반',t:'최민정',c:'Reading Spark 1'},{n:'초등 D반',t:'최민정',c:'Reading Spark 2'}],
+    ship:[],
+    left:[{n:'강민서',id:'elastudent20',off:'2026. 11. 30',con:'Zoom 2-3',prog:'Unit 5 Lesson 2'}],
+    stu:names.map((n,i)=>{const p=PAR.indexOf(n),o=OWN.indexOf(n),no=i<19?i+1:i+2;
+      const cls=A.includes(n)?'초등 A반':NONE.includes(n)?'':(k++<20?'초등 B반':'초등 C반');
+      const t=['박서연','이도현','정하린','최도윤','김민지','한지우'].includes(n)?'이서현':['오지우','윤하늘','김하율','박민재','양준호'].includes(n)?'':(m++<20?'박지은':'최민정');
+      return {n,id:'elastudent'+String(no).padStart(2,'0'),pay:p<0?'원장 일괄결제':'학부모 결제',ord:p<0?o:p,tel:'010-****-'+(TEL[p]||String(4100+i*37)),cls,t,
+        nw:n==='정하린'||n==='오지우',both:true,con:n==='정하린'||n==='오지우'?RS[0]:['최하린','정우진','신유나','양준호','한지우','송예린'].includes(n)?'Zoom 2':'Zoom 1',
+        recv:!['이서연','정우진','윤하늘','한지우'].includes(n),st:st[n]||'미발송',st2:'미발송',paid:false,on:p<0||p<2,
+        book:n==='송예린'?'주문 완료':'미주문',bon:n==='한지우',agree:n!=='박서연',
+        now:n==='최도윤'?'Zoom 2-3':RS[0],prog:n==='최도윤'?'Unit 1 Lesson 1':'Unit 5 Lesson 2',chg:n==='최도윤'?1:2,reset:1,
+        hist:n==='최도윤'?[['2026. 12. 14','Zoom 2-2<br>초등 B반','Zoom 2-3<br>초등 A반','상위/하위 반 이동'],['2026. 11. 09','Zoom 2-1<br>초등 B반','Zoom 2-2<br>초등 B반','상위/하위 반 이동']]:[],
+        pl:n==='이도현'?'2026. 12. 03':'',cons:n==='김지민'?[['2026. 12. 18','학습','다음 달 교재와 학습 속도 상담','박지은'],['2026. 11. 24','신규','레벨 테스트 결과와 수업 요일 안내','박지은']]:[]}})};
+};
+let S=init();
+const cur=()=>S.stu.find(s=>s.n===S.cur)||S.stu[0], stu=n=>S.stu.find(s=>s.n===n);
+const inCls=c=>S.stu.filter(s=>s.cls===c), done=s=>s.paid||s.st==='결제 완료';
+const ofT=t=>S.stu.filter(s=>S.mode==='class'?S.classes.some(c=>c.t===t&&c.n===s.cls):s.t===t);
+const mine=()=>S.role==='teacher'?ofT('박지은'):S.stu;
+const cost=s=>38000+(s.nw&&s.both?12000:0), sum=L=>L.reduce((a,s)=>a+cost(s),0);
+const pays=p=>S.stu.filter(s=>s.pay===p).sort((a,b)=>a.ord-b.ord);
+const teachers=()=>S.teachers.filter(t=>!t.off).map(t=>t.n);
+
+/* ---------- 공통 조각 ---------- */
+const st=(c,t)=>`<span class="s s${c}">${t}</span>`;
+const row=(k,v,b='')=>`<div class="row"><b>${k}</b><i></i><div>${v}</div>${b}</div>`;
+const btn=(t,c='',x='')=>`<button class="b ${c}" ${x}>${t}</button>`;
+const opts=(L,v)=>L.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+const sel=(k,L,v,w,lab)=>`<select class="f" data-k="${k}" aria-label="${esc(lab)}" style="width:${w}">${opts(L,v)}</select>`;
+const table=(cols,rows,empty='')=>`<table class="t" style="width:100%"><thead><tr>${cols.map(([c,w])=>`<th scope="col" style="width:${w}%">${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr${r.key?` data-n="${esc(r.key)}"`:''}>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="none">${empty}</td></tr>`}</tbody></table>`;
+const key=(k,r)=>{r.key=k;return r};
+const items=(L,on)=>L.map(([a,b])=>`<button class="it${a===on?' on':''}" data-n="${esc(a)}"><b>${esc(a)}</b><br><span>${b}</span></button>`).join('')||'<p class="none">해당하는 학생이 없습니다.</p>';
+const line=(a,b)=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`, tot=(a,b)=>`<div class="ln tot"><b>${a}</b><b>${b}</b></div>`;
+const sec=id=>$('#s-'+id);
+let tm; const toast=t=>{const e=$('#toast');e.textContent=t;e.hidePopover();e.showPopover();clearTimeout(tm);tm=setTimeout(()=>e.hidePopover(),2600)};
+const later=()=>toast('이 시안에는 연결된 화면이 없습니다.');
+
+/* ---------- 팝업 ---------- */
+let ctx={};
+const pop=(id,o={})=>{ctx=o;$$('dialog[open]').forEach(d=>d.close());const d=$('#p-'+id),r=d.firstElementChild;
+  $$('.bad',d).forEach(e=>e.classList.remove('bad'));
+  if(o.title)$('h1',d).textContent=o.title;
+  if('sub' in o)$('p',r.firstElementChild).textContent=o.sub;
+  if('body' in o){while(r.children.length>2)r.children[1].remove();const b=document.createElement('div');b.className='pb';b.innerHTML=o.body;r.lastElementChild.before(b)}
+  if(o.ok)r.lastElementChild.lastElementChild.textContent=o.ok;
+  $$('.only-class',d).forEach(e=>e.hidden=S.mode!=='class');
+  d.showModal()};
+const close=()=>$$('dialog[open]').forEach(d=>d.close());
+const F=(d,l)=>$(`[aria-label="${l}"]`,d);
+const fill=(d,l,L,v)=>{F(d,l).innerHTML=opts(L,v)};
+const need=(d,L)=>{let ok=true;L.forEach(e=>{const v=e.matches?.('input,select,textarea')?(e.type==='checkbox'?e.checked:e.value&&!['선택','년','월','일'].includes(e.value)):$('.l',e);e.classList.toggle('bad',!v);ok=ok&&!!v});if(!ok)toast('필수 항목을 입력해 주세요.');return ok};
+
+/* ---------- 화면 그리기 ---------- */
+const MENU=[['학원 운영','acad','AcademyBoard'],['선생님','tea','Teacher'],['반 관리','stu','ClassManage'],['학생','stu','StudentSummary'],['콘텐츠','con','Content'],['주문·결제','ord','OrderOwner'],['교재','book','Book']];
+const OF={AcademyInfo:'학원 운영',TeacherLeft:'선생님',OrderParent:'주문·결제',Delivery:'교재'};
+const menuOf=id=>MENU.find(m=>m[2]===id)?.[0]||OF[id]||'학생';
+const R={};
+const heads=(id,h,p)=>{const s=sec(id);$('h1',s).textContent=h;$('p',s).textContent=p};
+
+/* 학생 */
+const TAB={'요약':'StudentSummary','학습관리':'StudentStudy','결제내역':'StudentPayment','Placement':'StudentPlacement','상담 기록':'StudentConsult'};
+const student=(id,tab,inner,h=604)=>{
+  const s=cur(),t=S.role==='teacher',e=sec(id),L=mine();
+  const filt=t?['담당 학생 전체']:['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','퇴원 학생'];
+  if(!filt.includes(S.filt))S.filt=filt[0];
+  const list=L.filter(x=>S.filt===filt[0]||(S.filt==='미배정 학생'?!(S.mode==='class'?x.cls:x.t):x.cls===S.filt));
+  const q=S.q||'';
+  $('.list',e).innerHTML=`<input class="f" data-k="q" type="search" aria-label="학생명 및 ID 검색" placeholder="학생명 및 ID 검색" value="${esc(q)}">${sel('filt',filt,S.filt,'100%','학생 필터')}<div class="scroll">${items(list.filter(x=>(x.n+x.id).includes(q)).map(x=>[x.n,x.id]),s.n)}</div>`;
+  $('.right',e).innerHTML=`<span>${t?'담당':'전체'} 학생 ${L.length}명</span>${btn('학생 등록','g p')}`;
+  $('.ttl p',e).textContent=t?'담당 학생의 기본 정보와 학습 현황을 관리할 수 있습니다.':'학생별 기본 정보, 학습 현황 및 결제 내역을 관리할 수 있습니다.';
+  const tabs=Object.keys(TAB).filter(x=>!t||x!=='결제내역');
+  $('.hd',e).innerHTML=`<h2>${esc(s.n)}</h2><span>${s.id}</span>${s.leave?st(2,'퇴원 예정'):''}${s.lock?st(2,'다음 달 1일까지 학습 잠금'):''}<u></u>${btn('학생 정보 수정')}${t?'':btn('퇴원 처리')}`;
+  $('.tabs',e).innerHTML=tabs.map(x=>`<button class="${x===tab?'on':''}" data-tab="${x}">${x}</button>`).join('');
+  if(inner!=null)$('.in',e).innerHTML=inner;
+  if(h){$('.det',e).style.height=h+'px';e.style.height=h+196+'px'}
+};
+const linkBtn=(s,m)=>{const v=m===2?s.st2:s.st;return s.pay!=='학부모 결제'?'':v==='미발송'?btn('결제 링크 발송','l',`data-m="${m}"`):v==='결제 완료'?'':btn('재발송','l',`data-m="${m}"`)};
+const payline=(m,s,which,note,b)=>{const ok=which===0||(which===1&&done(s)),v=ok?st(1,'결제 완료'):st(0,s.pay==='학부모 결제'&&(which===2?s.st2:s.st)!=='미발송'?'결제 대기':'미결제');
+  return `<div class="pl"><b>${m}</b>${v}<span>${ok?'':[note,s.pay].filter(Boolean).join(' · ')}</span><u></u>${ok?'':b}</div>`};
+R.StudentSummary=()=>{const s=cur(),t=S.role==='teacher',c=S.mode==='class';let p='';
+  if(!t){const N={grace:'4일까지 이용 가능',lock:'학습 잠금'}[S.late];
+    p=`<div class="row pay"><b>결제 현황</b><i></i><div>${N?payline('1월 (이번 달)',s,1,N,linkBtn(s,1))+payline('2월 (다음 달)',s,2,'',linkBtn(s,2)):payline('12월 (이번 달)',s,s.nw&&!done(s)?1:0,'','')+payline('1월 (다음 달)',s,1,'',linkBtn(s,1))}</div></div>`}
+  student('StudentSummary','요약',(c&&!t?row('소속 반',s.cls||'미배정',btn('반 변경','l'))+row('담당 선생님',S.classes.find(x=>x.n===s.cls)?.t||'미배정'):'')+p+
+    row('보호자 동의',s.agree?st(1,'동의 완료'):st(0,'미동의')+' <small>동의 전에는 로그인할 수 없음</small>',s.agree?'':btn('동의 링크 발송','l'))+
+    row('학습 콘텐츠',`<b>${s.now}</b><br>${s.prog}`,btn('학습 관리','l'))+
+    row('Placement',s.pl?st(1,'완료'):st(2,'미응시'),s.pl?btn('Report','l'):btn('응시하기','l')),c&&!t?734:604)};
+const study=(id,h)=>{const s=cur();student(id,'학습관리',null,h);const e=sec(id);
+  if(id==='StudentStudy')$('[aria-label="조회 교재"]',e).innerHTML=`<option>${s.now} (현재 학습)</option>`;
+  const c=$$('.b',e).find(b=>b.textContent==='콘텐츠 변경');c.disabled=!s.chg;c.nextElementSibling.innerHTML=`이번 달 남은 변경 횟수 <b>${s.chg}회</b>`;
+  $$('.b',e).find(b=>b.textContent==='학습 결과 초기화').disabled=!s.reset};
+R.StudentStudy=()=>S.cur==='최도윤'?go('StudentStudyZoom'):study('StudentStudy',884);
+R.StudentStudyZoom=()=>S.cur!=='최도윤'?go('StudentStudy'):study('StudentStudyZoom',834);
+const payRows=s=>s.nw?[]:[['2026. 12',38000,'콘텐츠 비용'],...(s.n==='김지민'?[['2026. 11',12000,'콘텐츠 비용(신규)']]:[])];
+R.StudentPayment=()=>{const s=cur(),ok=done(s);student('StudentPayment','결제내역',`<div class="bar"><b>학생 결제 방식</b>${sel('pay',['학부모 결제','원장 일괄결제','학원 기본값 사용 (원장 일괄결제)'],s.pay,'290px','학생 결제 방식')}${btn('저장','p')}</div><h3>월별 결제 내역</h3>`+
+  table([['기준 월',16],['결제 방식',19],['결제 금액',17],['결제 상태',17],['결제일',17],['',14]],[['2027. 01',s.pay,won(cost(s)),ok?st(1,'결제 완료'):st(0,s.st!=='미발송'&&s.pay==='학부모 결제'?'결제 대기':'미결제'),ok?'2026. 12. 31':'-',''],...payRows(s).map(r=>[r[0],s.pay,won(r[1]),st(1,'결제 완료'),'2026. 11. 25',btn('상세 보기')])]))};
+R.StudentPlacement=()=>{const s=cur();student('StudentPlacement','Placement',`<h3>Placement Test</h3><div class="bar bx"><b>응시 상태</b>${s.pl?st(1,'완료'):st(2,'미응시')}<b style="margin-left:60px">응시일</b><span>${s.pl||'-'}</span><u></u>${s.pl?btn('Report','l')+btn('테스트 초기화'):btn('응시하기','l')}</div>`)};
+R.StudentConsult=()=>{const s=cur();student('StudentConsult','상담 기록',`<div class="bar"><h3>상담 기록 <small>${s.cons.length}건</small></h3><u></u>${btn('상담 등록하기','l')}</div>`+table([['상담일자',18],['구분',16],['상담내역',48],['상담자',18]],s.cons.map(r=>[r[0],r[1],`<div style="text-align:left">${esc(r[2])}</div>`,r[3]]),'등록된 상담 기록이 없습니다.'))};
+R.StudentLeft=()=>{const e=sec('StudentLeft'),x=S.left.find(l=>l.n===S.lcur)||S.left[0];
+  $('.list',e).innerHTML=sel('filt',['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','퇴원 학생'],'퇴원 학생','100%','학생 필터')+`<div class="scroll">${items(S.left.map(l=>[l.n,l.id]),x?.n)}</div>`;
+  $('.right',e).innerHTML=`<span>퇴원 학생 ${S.left.length}명</span>`;
+  $('.det',e).innerHTML=x?`<div class="hd"><h2>${esc(x.n)}</h2><span>${x.id}</span>${st(2,'퇴원')}<u></u>${btn('재등록','p')}</div>`+row('퇴원일',x.off)+row('이용 상태','학습 잠금')+row('마지막 학습',`<b>${x.con}</b><br>${x.prog}`)+row('다시 등록하면','다음 달 주문부터 이용 재개<br><small>다음 달 1일까지 학습 잠금 유지</small>'):'<p class="none">퇴원한 학생이 없습니다.</p>'};
+
+/* 선생님, 반 */
+R.Teacher=()=>{const e=sec('Teacher'),on=S.teachers.filter(t=>!t.off),t=on.find(x=>x.n===S.tch)||on[0];S.tch=t.n;const L=ofT(t.n);
+  $('.list',e).innerHTML=sel('tf',['재직 중','퇴사'],'재직 중','100%','재직 상태')+`<div class="scroll">${items(on.map(x=>[x.n,x.id]),t.n)}</div>`;
+  $('.det',e).innerHTML=`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span><u></u>${S.mode==='class'?'':btn('+ 학생 배정','l')}${btn('선생님 정보 수정')}${btn('퇴사 처리')}</div><hr><h3>담당 학생 <small>${L.length}명${S.mode==='class'?' · '+(S.classes.filter(c=>c.t===t.n).map(c=>esc(c.n)).join(', ')||'담당 반 없음'):''}</small></h3><div class="scroll"><div class="g3">${L.map(s=>`<div class="cd"><b>${esc(s.n)}</b><br><span>${s.id}</span></div>`).join('')||'<p class="none">담당 학생이 없습니다.</p>'}</div></div>`};
+R.TeacherLeft=()=>{const e=sec('TeacherLeft'),L=S.teachers.filter(t=>t.off),t=L.find(x=>x.n===S.tl)||L[0];S.tl=t?.n;
+  $('.list',e).innerHTML=sel('tf',['재직 중','퇴사'],'퇴사','100%','재직 상태')+`<div class="scroll">${t?items(L.map(x=>[x.n,x.id]),t.n):'<p class="none">퇴사한 선생님이 없습니다.</p>'}</div>`;
+  $('.det',e).innerHTML=t?`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span>${st(2,'퇴사')}<u></u>${btn('계정 재활성화','l')}</div><hr>`+row('계정 상태','비활성화 (로그인할 수 없음)')+row('퇴사일',t.off)+row('담당 학생','0명'):''};
+let pickA=new Set(['김지민','이도현']),pickN=new Set(['김민준','오지훈']);
+const chips=(L,P,k)=>`<div class="g4">${L.map(s=>`<label class="chip${P.has(s.n)?' on':''}"><input type="checkbox" data-k="${k}" value="${esc(s.n)}"${P.has(s.n)?' checked':''}><span><b>${esc(s.n)}</b><br><small>${s.id}</small></span></label>`).join('')}</div>`;
+R.ClassManage=()=>{const e=sec('ClassManage'),c=S.classes.find(x=>x.n===S.cls)||S.classes[0];S.cls=c.n;const L=inCls(c.n),N=S.stu.filter(s=>!s.cls);
+  pickA=new Set([...pickA].filter(n=>L.some(s=>s.n===n)));pickN=new Set([...pickN].filter(n=>N.some(s=>s.n===n)));const a=pickA.size,n=pickN.size;
+  $('.list',e).innerHTML=`<h3>반 목록</h3><div class="scroll">${items(S.classes.map(x=>[x.n,inCls(x.n).length+'명']),c.n)}</div>`;
+  $('.det',e).innerHTML=`<div class="hd"><h2>${esc(c.n)}</h2><span>${esc(c.t)} 선생님 | ${c.c}</span><u></u>${btn('반 정보 수정')}${btn('반 삭제','',L.length?'disabled':'')}</div>
+<div class="bar"><b>배정된 학생 ${L.length}명</b><label><input type="checkbox" data-k="allA"${L.length&&a===L.length?' checked':''}> 전체 선택</label><span class="blue">${a?a+'명 선택':''}</span><u></u>${btn('반이동','l',a?'':'disabled')}${btn('배정 해제','l',a?'':'disabled')}</div>
+<div class="scroll" style="flex:1.6">${L.length?chips(L,pickA,'pa'):'<p class="none">배정된 학생이 없습니다.</p>'}</div><hr>
+<div class="bar"><b>미배정 학생 ${N.length}명</b><label><input type="checkbox" data-k="allN"${N.length&&n===N.length?' checked':''}> 전체 선택</label></div>
+<div class="scroll">${N.length?chips(N,pickN,'pn'):'<p class="none">미배정 학생이 없습니다.</p>'}</div>
+<button class="b g p" style="align-self:flex-end;width:200px"${n?'':' disabled'}>${n}명 배정하기</button>`};
+
+/* 학원 운영, 콘텐츠 */
+let board=null,cat='커뮤니티',mode=null;
+R.AcademyBoard=()=>{const e=sec('AcademyBoard'),b=$('tbody',e);board??=b.innerHTML;b.innerHTML=cat==='커뮤니티'?board:`<tr><td colspan="4" class="none">시안에는 커뮤니티 예시 글만 있습니다.</td></tr>`};
+R.AcademyInfo=()=>{const e=sec('AcademyInfo'),a=S.acad;$('.info',e).innerHTML=`<b>${esc(a.n)}</b><span><b>대표 전화</b> ${esc(a.tel)}</span><span><b>주소</b> ${esc((a.addr+' '+a.sub).trim())}</span><span><b>배송 주소</b> 학원 주소와 같음</span>`;
+  $$('input[name=m]',e).forEach((r,i)=>{r.checked=(S.mode==='class')===(i===0);r.closest('label').style.borderColor=r.checked?'#3893ff':'#d5dae3'})};
+let course='Step 1 Starter',cbook=RS[0];
+R.Content=()=>{const e=sec('Content'),[a,b,c]=$$('.card',e),has=course==='Step 1 Starter'||course==='전체 과정';
+  $$('button',a).forEach(x=>x.classList.toggle('on',x.textContent===course));
+  $('.books',b).innerHTML=has?RS.map(x=>`<button class="it one${x===cbook?' on':''}">${x}</button>`).join(''):'<p class="none">시안에는 Step 1 Starter 교재만 있습니다.</p>';
+  c.style.visibility=has?'':'hidden';$('h2',c).textContent=cbook};
+
+/* 주문·결제 */
+const nw=s=>esc(s.n)+(s.nw?' <span class="new">신규</span>':'');
+const chk=(s,k,on,dis)=>`<input type="checkbox" data-k="${k}"${on?' checked':''}${dis?' disabled':''} aria-label="${esc(s.n)} ${k==='recv'?'교재 받기':'선택'}">`;
+const per=(s,dis)=>s.nw&&!dis?`<select class="f" data-k="per" aria-label="${esc(s.n)} 이용기간" style="width:150px"><option${s.both?' selected':''}>이번 달 + 다음 달</option><option${s.both?'':' selected'}>다음 달</option></select>`:s.nw&&s.both?'이번 달 + 다음 달':'다음 달';
+let oq='',ost='전체 상태',bst='전체 상태';
+const order=par=>{const p2=S.plan===2,id=par?'OrderParent':'OrderOwner',e=sec(id),L=pays(par?'학부모 결제':'원장 일괄결제');
+  $('.ttl p',e).textContent=p2?'학생별 이용 기간과 콘텐츠를 선택하고 결제할 수 있습니다.':'학생별 이용 기간과 교재를 선택하고 한 번에 결제할 수 있습니다.';
+  const open=s=>par?s.st==='미발송':!s.paid,O=L.filter(open),C=O.filter(s=>s.on),cn=p2?'결제 콘텐츠':'학습 콘텐츠·교재';
+  const V=L.filter(s=>s.n.includes(oq)&&(!par||ost==='전체 상태'||s.st===ost));
+  const con=s=>open(s)?`<select class="f" data-k="con" aria-label="${esc(s.n)} ${cn}" style="width:${par?160:210}px">${opts(BOOKS,s.con)}</select>`:s.con;
+  const rows=V.map(s=>{const d=!open(s);return key(s.n,par?[chk(s,'on',s.on&&!d,d),nw(s),s.tel,per(s,d),con(s),...(p2?[]:[chk(s,'recv',s.recv,d)]),won(cost(s)),st({'미발송':2,'결제 완료':1}[s.st]??0,s.st),s.st==='결제 대기'||s.st==='재발송됨'?`<div class="two">${btn('재발송','l')}${btn('발송 취소')}</div>`:'']
+    :[chk(s,'on',s.on&&!d,d),nw(s),per(s,d),con(s),...(p2?[]:[chk(s,'recv',s.recv,d)]),d?won(cost(s))+' '+st(1,'결제 완료'):won(cost(s))])});
+  const cols=par?(p2?[['',4],['학생명',13],['보호자 연락처',14],['이용기간',16],[cn,18],['결제 금액',10],['발송 상태',10],['',15]]:[['',4],['학생명',12],['보호자 연락처',13],['이용기간',15],[cn,16],['교재 받기',7],['결제 금액',9],['발송 상태',9],['',15]]):(p2?[['',6],['학생명',22],['이용기간',22],[cn,30],['결제 금액',20]]:[['',5],['학생명',19],['이용기간',19],[cn,27],['교재 받기',12],['결제 금액',18]]);
+  const y=$('.scroll',e)?.scrollTop||0;
+  $('.card',e).innerHTML=`<div class="tabs big"><button class="${par?'':'on'}" data-go="OrderOwner">원장 일괄결제 ${pays('원장 일괄결제').length}명</button><button class="${par?'on':''}" data-go="OrderParent">학부모 결제 ${pays('학부모 결제').length}명</button></div>
+<div class="bar"><label><input type="checkbox" data-k="all"${O.length&&C.length===O.length?' checked':''}${O.length?'':' disabled'}> <b>전체 선택 (${O.length}명)</b></label>${btn(p2?'콘텐츠 일괄 변경':'교재 일괄 변경','',C.length?'':'disabled')}${par?sel('ost',['전체 상태','미발송','결제 대기','재발송됨','결제 완료'],ost,'150px','발송 상태'):''}<u></u><input class="f" type="search" data-k="oq" aria-label="학생명 검색" placeholder="학생명 검색" value="${esc(oq)}" style="width:230px"></div>
+<div class="scroll">${table(cols,rows,'해당하는 학생이 없습니다.')}</div>
+<div class="ft"><span>선택 학생 ${C.length}명</span>${p2?'':`<span>교재 ${C.filter(s=>s.recv).length}권</span>`}<b>${par?'결제 요청 금액':'결제 예정 금액'} <em>${won(sum(C))}</em></b><u></u>${btn(par?'결제 링크 일괄 발송':p2?'결제 확인 및 일괄 결제':'주문 확인 및 일괄 결제','g p',`style="width:250px"${C.length?'':' disabled'}`)}</div>`;
+  $('.scroll',e).scrollTop=y;return C};
+R.OrderOwner=()=>order(0);R.OrderParent=()=>order(1);
+const picked=()=>S.stu.filter(s=>s.on&&(here==='OrderParent'?s.pay==='학부모 결제'&&s.st==='미발송':s.pay==='원장 일괄결제'&&!s.paid)).sort((a,b)=>a.ord-b.ord);
+
+/* 교재 */
+const bookList=()=>S.stu.filter(done).sort((a,b)=>(a.pay===b.pay?a.ord-b.ord:a.pay==='원장 일괄결제'?-1:1));
+R.Book=()=>{if(S.plan===1)return go('Delivery');const e=sec('Book'),L=bookList(),W=L.filter(s=>s.book==='미주문'),E=L.filter(s=>s.book!=='주문 완료'),C=E.filter(s=>s.bon);
+  const V=L.filter(s=>s.n.includes(oq)&&(bst==='전체 상태'||s.book===bst)),y=$('.scroll',e)?.scrollTop||0;
+  $('.card',e).innerHTML=`<div class="tabs big"><button class="on">교재주문</button><button data-go="Delivery">배송 내역</button></div>
+<div class="bar"><label><input type="checkbox" data-k="allB"${E.length&&C.length===E.length?' checked':''}${E.length?'':' disabled'}> <b>전체 선택</b></label>${btn('교재 일괄 변경','',C.length?'':'disabled')}${sel('bst',['전체 상태','미주문','주문 완료','주문 안 함'],bst,'150px','주문 상태')}${W.length?`<button class="un">미주문 ${W.length}명</button>`:''}<u></u><input class="f" type="search" data-k="oq" aria-label="학생명 검색" placeholder="학생명 검색" value="${esc(oq)}" style="width:230px"></div>
+<div class="scroll">${table([['',5],['학생명',20],['결제 콘텐츠',25],['주문 교재',30],['주문 상태',20]],V.map(s=>key(s.n,[chk(s,'bon',s.bon&&s.book!=='주문 완료',s.book==='주문 완료'),nw(s),s.con,s.book==='주문 안 함'?'-':s.book==='주문 완료'?(s.bk||s.con):`<select class="f" data-k="bk" aria-label="${esc(s.n)} 주문 교재" style="width:230px">${opts(BOOKS,s.bk||s.con)}</select>`,s.book==='주문 안 함'?'<small>주문 안 함</small>':st(s.book==='주문 완료'?1:0,s.book)])),'해당하는 학생이 없습니다.')}</div>
+<div class="ft"><span>선택 학생 ${C.length}명</span><span>주문 수량 ${C.length}권</span><span><b>배송지</b> <small>${esc(S.acad.n)} · ${esc(S.acad.addr)}</small></span><u></u>${btn('주문 안 함','g',`style="width:130px;font-weight:500"${C.some(s=>s.book==='미주문')?'':' disabled'}`)}${btn('교재 주문 확인','g p',`style="width:190px"${C.length?'':' disabled'}`)}</div>`;
+  $('.scroll',e).scrollTop=y};
+/* 배송 내역: 주문 행을 누르면 교재별 내역이 펼쳐지는 아코디언 */
+const from=(n,k)=>{const L=[...new Set([...OWN,...PAR])],i=L.indexOf(n);return [...L.slice(i),...L.slice(0,i)].slice(0,k)};
+const SENT=[['2026. 12. 30','배송 준비 중','','',[['Zoom 1','박지민',4]]],['2026. 12. 24','배송중','CJ대한통운 1234-5678-9012','2026. 12. 26',[['Reading Spark 1','정하린',12],['Zoom 2-1','김도윤',13],['Keystone 1-1','이도현',10]]],['2026. 12. 11','배송 완료','CJ대한통운 1234-5678-9001','2026. 12. 12',[['Zoom 3-1','최하린',3]]],['2026. 12. 03','배송 완료','CJ대한통운 1234-5678-8970','2026. 12. 04',[['Reading Steps 1-1','정우진',5]]]].map(([d,s,no,out,B])=>({d,s,no,out,B:B.map(([b,n,k])=>[b,from(n,k)])}));
+let dst='전체 배송 상태',dq='',openRow=-1;
+const orders=()=>[...S.ship.map(x=>({d:'2026. 12. 31',s:'배송 준비 중',no:'',out:'',B:x.B})).reverse(),...SENT];
+const chev='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5L8 10.5L13 5.5"/></svg>';
+R.Delivery=()=>{const e=sec('Delivery');$('.tabs',e).hidden=S.plan===1;
+  $('.ship',e).innerHTML=`<table class="t" style="width:100%"><thead><tr>${[['',5],['주문일',14],['주문 교재',22],['수량',8],['배송 상태',14],['운송장',23],['상세',14]].map(([c,w])=>`<th scope="col" style="width:${w}%">${c}</th>`).join('')}</tr></thead><tbody>${orders().map((o,i)=>{const on=i===openRow,n=o.B.reduce((a,b)=>a+b[1].length,0),hit=(dst==='전체 배송 상태'||o.s===dst)&&(!dq||o.B.some(([b,L])=>b.includes(dq)||L.some(x=>x.includes(dq))));
+    return hit?`<tr class="ord${on?' on':''}" data-i="${i}"><td><button class="ac" aria-expanded="${on}" aria-controls="ship-${i}" aria-label="${o.d} 주문 상세">${chev}</button></td><td>${o.d}</td><td>${o.B[0][0]}${o.B.length>1?` 외 ${o.B.length-1}종`:''}</td><td>${n}권</td><td>${st({'배송중':1,'배송 완료':2}[o.s]??0,o.s)}</td><td>${o.no||'-'}</td><td>${o.no?btn('배송조회','l'):''}</td></tr>
+<tr id="ship-${i}" class="fold${on?' on':''}"><td colspan="7" class="acc"><div><div><div class="ln"><span><b>발송일</b> ${o.out||'발송 전'}</span><b>총 ${n}권</b></div>${o.B.map(([b,L],k)=>`<div class="al"><span>${b}</span><span>${L.length}권</span><span>${esc(L[0])}${L.length>1?` 외 ${L.length-1}명`:''}</span>${btn('상세보기','l',`data-o="${i}" data-b="${k}"`)}</div>`).join('')}</div></div></td></tr>`:''}).join('')||'<tr><td colspan="7" class="none">해당하는 배송 내역이 없습니다.</td></tr>'}</tbody></table>`};
+const group=L=>L.reduce((m,b)=>(m[b]=(m[b]||0)+1,m),{});
+const ship=(L,f)=>{const K=Object.keys(group(L.map(f)));if(L.length)S.ship.push({B:K.map(b=>[b,L.filter(s=>f(s)===b).map(s=>s.n)])})};
+
+/* ---------- 이동 ---------- */
+let here='';
+const go=id=>{here=id;$$('main>section').forEach(s=>s.hidden=s.id!=='s-'+id);side();R[id]?.();try{if(location.hash.slice(1)!==here)history.replaceState(null,'','#'+here)}catch{}};
+const side=()=>{const on=menuOf(here);$('nav').innerHTML=MENU.filter(m=>(S.role==='owner'||['학생','콘텐츠'].includes(m[0]))&&(S.mode==='class'||m[0]!=='반 관리')).map(m=>`<button class="${m[0]===on?'on':''}" data-go="${m[2]}"${m[0]===on?' aria-current="page"':''}><i class="i-${m[1]}"></i>${m[0]}</button>`).join('');
+  $$('.demo button[data-s]').forEach(b=>{const[k,v]=b.dataset.s.split('=');b.setAttribute('aria-pressed',String(S[k])===v)})};
+const draw=()=>{side();R[here]?.()};
+
+/* ---------- 버튼 동작: 화면 ---------- */
+const nameOf=b=>b.closest('tr')?.dataset.n;
+const link=(L,m=1)=>pop('LinkSend',{L,m,sub:`선택 학생 ${L.length}명`,body:`<p>학부모 연락처로 결제 링크를 보냅니다.</p>${tot('결제 요청 금액',won(m===2?38000*L.length:sum(L)))}<p class="nt">3일 안에 결제하지 않으면 새 링크를 한 번 더 보냅니다.</p>`,ok:`${L.length}명에게 발송`});
+const resend=(s,m=1)=>pop('LinkResend',{L:[s],m,sub:`${s.n} · ${won(m===2?38000:cost(s))}`});
+const bulk=(L,k)=>{const w=here==='Book'||S.plan===1?'교재':'콘텐츠',z='Zoom 3';pop('BulkChange',{L,k,title:w+' 일괄 변경',sub:`선택 학생 ${L.length}명`,body:`<div class="fd"><b>변경할 ${w}</b><select class="f" data-k="blk" aria-label="변경할 ${w}">${opts(BOOKS,z)}</select></div><div class="chg">${L.slice(0,5).map(s=>`<div><b>${esc(s.n)}</b><span>${s[k]||s.con}</span><span>→</span><span class="to">${z}</span></div>`).join('')}${L.length>5?`<p class="nt">외 ${L.length-5}명</p>`:''}</div>`})};
+const change=()=>{const s=cur(),d=$('#p-ContentChange'),L=s.now.startsWith('Zoom')?ZL:RS,o=L.filter(x=>x!==s.now),v=s.now==='Zoom 2-3'?'Zoom 2-2':o[0];pop('ContentChange',{sub:s.n,L});
+  const c=$$('.now,.rev,.cnt',d);c[0].textContent=s.now;c[2].textContent=`${s.chg}회 (변경 후 ${s.chg-1}회)`;fill(d,'변경 콘텐츠',o,v);fill(d,'반 이동',S.classes.map(x=>x.n),s.cls||S.classes[0].n);review()};
+const review=()=>{const d=$('#p-ContentChange'),L=ctx.L,i=L.indexOf(F(d,'변경 콘텐츠').value);$('.rev',d).textContent=i?`${L[i-1]} 외 1개`:'앞 과정 2개 레벨'};
+const reset=id=>pop(id,{sub:`${cur().n} | ${cur().now}`});
+const assign=()=>{const T=S.tch,L=[S.stu.filter(s=>!s.t).map(s=>s.n),ofT(T).map(s=>s.n)];ctx={T,L};assignDraw(true)};
+const assignDraw=first=>{const {T,L}=ctx,ids=n=>stu(n).id,P=(t,x,i)=>`<div class="pk"><div class="ln"><b>${t} ${x.length}명</b></div><label><input type="checkbox" data-k="tall" data-i="${i}">전체 선택</label><div class="scroll">${x.map(n=>`<label><input type="checkbox" data-i="${i}" value="${esc(n)}"><b>${esc(n)}</b><small>${ids(n)}</small></label>`).join('')}</div></div>`;
+  const o={T,L,sub:T+' 선생님',body:`<div class="pks">${P('미배정 학생',L[0],0)}<div>${btn('배정 →','p')}${btn('← 해제','p')}</div>${P('담당 학생',L[1],1)}</div><p class="nt">배정을 해제해도 학습 기록과 결제 내역은 유지됩니다.</p>`};pop('TeacherAssign',o)};
+const DO={
+  '학생 등록':()=>{const d=$('#p-StudentRegister');$$('input',d).forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');$$('select',d).forEach(x=>x.selectedIndex=0);$$('.pick .l',d).forEach(b=>b.classList.remove('l'));fill(d,'수강반',['미배정반',...S.classes.map(c=>c.n)]);pop('StudentRegister')},
+  '학생 정보 수정':()=>{const s=cur(),d=$('#p-StudentEdit');F(d,'이름').value=s.n;$('.sid',d).textContent=s.id;$('.agr',d).textContent=s.agree?'동의 완료 (2026. 11. 18)':'미동의';pop('StudentEdit')},
+  '퇴원 처리':()=>pop('StudentLeave',{sub:S.cur}),
+  '반 변경':()=>{const s=cur(),d=$('#p-ClassChange');$('.now',d).textContent=s.cls||'미배정';fill(d,'변경할 반',S.classes.map(c=>c.n).filter(c=>c!==s.cls));pop('ClassChange',{sub:s.n})},
+  '결제 링크 발송':b=>link([cur()],+b.dataset.m),
+  '동의 링크 발송':()=>{const s=cur();pop('ConsentSend');const d=$('#p-ConsentSend');$('.nm',d).textContent=s.n;$('.tel',d).textContent=s.tel},
+  '학습 관리':()=>go('StudentStudy'),
+  '응시하기':()=>pop('PlacementSend',{sub:S.cur}),
+  '테스트 초기화':()=>pop('PlacementReset',{sub:S.cur}),
+  '리스닝 기록 보기':()=>pop('ListeningRecord',{sub:S.cur}),
+  '콘텐츠 변경':change,'변경 히스토리':()=>pop('ChangeHistory',{sub:S.cur,body:table([['적용일',18],['변경 전',27],['변경 후',27],['변경 사유',28]],cur().hist,'변경 내역이 없습니다.')}),
+  'Pass 관리':()=>reset('PassManage'),'학습 결과 초기화':()=>reset('ResultResetLesson'),
+  '상담 등록하기':()=>{$('#p-ConsultRegister textarea').value='';pop('ConsultRegister',{sub:S.cur})},
+  '상세 보기':()=>{const s=cur(),r=payRows(s);pop('PayDetail',{sub:`${s.n} · ${s.pay}`,body:(s.pay==='학부모 결제'?line('링크 발송일','2026. 11. 24'):'')+line('결제일','2026. 11. 25')+table([['기준 월',30],['항목',40],['금액',30]],r.map(x=>[x[0],x[2],won(x[1])]))+tot('총 결제 금액',won(r.reduce((a,x)=>a+x[1],0)))})},
+  '저장':()=>{const s=cur(),v=F(sec(here),'학생 결제 방식').value,p=v.startsWith('학원')?'원장 일괄결제':v;if(p!==s.pay){s.pay=p;s.ord=99;s.on=false}draw();toast('결제 방식을 저장했습니다.')},
+  '재등록':()=>{const x=S.left.find(l=>l.n===S.lcur)||S.left[0];pop('StudentRejoin',{sub:`${x.n} · ${x.id}`,x})},
+  '선생님 등록':()=>{const d=$('#p-TeacherRegister');$$('input',d).forEach(i=>i.value='');pop('TeacherRegister')},
+  '+ 학생 배정':assign,
+  '선생님 정보 수정':()=>{const t=S.teachers.find(x=>x.n===S.tch),d=$('#p-TeacherEdit');F(d,'이름').value=t.n;$('.sid',d).textContent=t.id;pop('TeacherEdit')},
+  '퇴사 처리':()=>{const d=$('#p-TeacherLeave');$('.cnt',d).textContent=ofT(S.tch).length+'명';fill(d,'인계할 선생님',[...teachers().filter(t=>t!==S.tch),'미배정으로 두기']);pop('TeacherLeave',{sub:S.tch+' 선생님'})},
+  '계정 재활성화':()=>{const t=S.teachers.find(x=>x.n===S.tl);pop('TeacherReactivate',{sub:`${t.n} · ${t.id}`})},
+  '반 등록':()=>{const d=$('#p-ClassRegister');F(d,'반 이름').value='';fill(d,'담당 선생님',['선택',...teachers()]);pop('ClassRegister')},
+  '반 정보 수정':()=>{const c=S.classes.find(x=>x.n===S.cls),d=$('#p-ClassEdit');F(d,'반 이름').value=c.n;fill(d,'담당 선생님',teachers(),c.t);fill(d,'학습 콘텐츠',[...RS,...ZL],c.c);pop('ClassEdit')},
+  '반 삭제':()=>pop('ClassDelete',{sub:S.cls}),
+  '반이동':()=>{const d=$('#p-ClassMove');$('.now',d).textContent=S.cls;fill(d,'이동할 반',S.classes.map(c=>c.n).filter(c=>c!==S.cls));pop('ClassMove',{sub:[...pickA].join(', '),ok:`${pickA.size}명 이동`})},
+  '배정 해제':()=>pop('ClassUnassign',{sub:[...pickA].join(', '),body:`<p>${esc(S.cls)}에서 배정을 해제할까요?<br>학습 기록과 결제 내역은 유지됩니다.</p>`,ok:`${pickA.size}명 해제`}),
+  '정보 수정':()=>{const d=$('#p-AcademyEdit'),a=S.acad;F(d,'학원명').value=a.n;F(d,'대표 전화').value=a.tel;F(d,'기본 주소').value=a.addr;$$('input',d)[3].value=a.sub;pop('AcademyEdit')},
+  '저장하기':()=>{const v=$$('input[name=m]',sec('AcademyInfo'))[0].checked?'class':'one',n=S.stu.filter(s=>s.cls).length;if(v==='one'&&n&&S.mode==='class'){pop('ModeBlocked',{body:`<p>반에 배정된 학생이 ${n}명 있습니다.<br>반 관리에서 배정을 모두 해제한 뒤 다시 바꿔 주세요.</p>`});R.AcademyInfo();return}S.mode=v;draw();toast('저장했습니다.')},
+  '교재 일괄 변경':()=>here==='Book'?bulk(bookList().filter(s=>s.bon&&s.book!=='주문 완료'),'bk'):bulk(picked(),'con'),
+  '콘텐츠 일괄 변경':()=>bulk(picked(),'con'),
+  '주문 확인 및 일괄 결제':()=>payPop('Plan1Confirm'),'결제 확인 및 일괄 결제':()=>payPop('Order2Confirm'),
+  '결제 링크 일괄 발송':()=>link(picked()),
+  '재발송':b=>resend(nameOf(b)?stu(nameOf(b)):cur(),+(b.dataset.m||1)),
+  '발송 취소':b=>{const s=stu(nameOf(b));pop('LinkCancel',{L:[s],sub:`${s.n} · ${won(cost(s))}`,body:`<p>보낸 링크를 사용할 수 없게 하고 미발송으로 되돌립니다.<br>${S.plan===2?'콘텐츠를':'교재를'} 수정한 뒤 다시 보낼 수 있습니다.</p>`})},
+  '주문 안 함':()=>{const L=bookList().filter(s=>s.bon&&s.book==='미주문');L.forEach(s=>{s.book='주문 안 함';s.bon=false});draw();toast(`${L.length}명을 주문 안 함으로 바꿨습니다.`)},
+  '교재 주문 확인':()=>{const L=bookList().filter(s=>s.bon&&s.book!=='주문 완료'),G=group(L.map(s=>s.bk||s.con)),r=bookList().filter(s=>s.book==='미주문'&&!s.bon).length;
+    pop('Plan2Confirm',{L,sub:`선택 학생 ${L.length}명`,body:`<h3>주문 교재</h3>${Object.entries(G).map(([a,n])=>line(a,n+'권')).join('')}${tot('총 수량',L.length+'권')}<h3>배송지</h3><p>${esc(S.acad.n)}<br>${esc(S.acad.addr)}</p><p class="nt">주문 후 남는 미주문 학생 ${r}명</p>`,ok:`${L.length}권 주문하기`})},
+  '상세보기':b=>{const [t,L]=orders()[b.dataset.o].B[b.dataset.b];pop('DeliveryStudents',{title:t,sub:`${L.length}권 · 학생 ${L.length}명`,body:`<div class="nm3">${L.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`})}
+};
+const payPop=id=>{const L=picked(),d=L.filter(s=>s.nw&&s.both).length,b=L.filter(s=>s.recv).length;
+  pop(id,{L,sub:`원장 일괄결제 · 학생 ${L.length}명`,body:(id==='Plan1Confirm'?`<div class="ln"><b>배송 교재</b><b>${b}권</b></div><hr>`:'')+(d?line('2026년 12월',won(d*12000)):'')+line('2027년 1월',won(L.length*38000))+tot('총 결제 금액',won(sum(L))),ok:won(sum(L))+' 결제하기'})};
+
+/* ---------- 버튼 동작: 팝업의 확인 버튼 ---------- */
+const say=t=>{close();draw();toast(t)};
+const today='2026. 12. 31';
+const OK={
+  Plan1Confirm:()=>{ctx.L.forEach(s=>{s.paid=true;s.on=false});ship(ctx.L.filter(s=>s.recv),s=>s.con);say('결제했습니다. 교재는 배송 내역에서 확인할 수 있습니다.')},
+  Order2Confirm:()=>{S.stu.forEach(s=>s.bon=false);ctx.L.forEach((s,i)=>{s.paid=true;s.on=false;s.bon=i<2});close();go('Book');toast('결제했습니다. 이어서 교재를 주문해 주세요.')},
+  Plan2Confirm:()=>{ship(ctx.L,s=>s.bk||s.con);ctx.L.forEach(s=>{s.book='주문 완료';s.bon=false});say('교재를 주문했습니다.')},
+  BulkChange:()=>{const v=$('#p-BulkChange select').value;ctx.L.forEach(s=>{s[ctx.k]=v;if(ctx.k==='bk'&&s.book==='주문 안 함')s.book='미주문'});say(`${ctx.L.length}명을 ${v}로 바꿨습니다.`)},
+  LinkSend:()=>{ctx.L.forEach(s=>{s[ctx.m===2?'st2':'st']='결제 대기';s.on=false});say('결제 링크를 보냈습니다.')},
+  LinkResend:()=>{ctx.L.forEach(s=>s[ctx.m===2?'st2':'st']='재발송됨');say('새 결제 링크를 보냈습니다.')},
+  LinkCancel:()=>{ctx.L.forEach(s=>s.st='미발송');say('발송을 취소했습니다.')},
+  StudentRegister:()=>{const d=$('#p-StudentRegister'),v=l=>F(d,l),c=$$('.terms input',d);
+    if(!need(d,[v('이름'),v('년'),v('월'),v('일'),$('.pick',d),v('학년'),v('학부모 연락처'),v('아이디'),v('비밀번호'),c[1],c[2]]))return;
+    const n=v('이름').value.trim(),b=new Date(+v('년').value,+v('월').value-1,+v('일').value),kid=b>new Date(2012,11,31);
+    if(stu(n))return toast('시안에서는 같은 이름을 등록할 수 없습니다.');
+    const t=S.role==='teacher';
+    S.stu.push({n,id:v('아이디').value.trim(),pay:'원장 일괄결제',ord:98,tel:v('학부모 연락처').value,cls:v('수강반').value==='미배정반'?'':v('수강반').value,t:t?'박지은':'',nw:true,both:true,con:RS[0],recv:true,st:'미발송',st2:'미발송',paid:false,on:false,book:'미주문',agree:!kid,now:RS[0],prog:'학습 전',chg:2,reset:1,hist:[],pl:'',cons:[]});
+    S.cur=n;S.filt='전체 학생';close();go('StudentSummary');if(kid){DO['동의 링크 발송']()}else toast('학생을 등록했습니다.')},
+  ConsentSend:()=>say('동의 링크를 보냈습니다. 보호자가 동의하면 로그인할 수 있습니다.'),
+  StudentEdit:()=>{const d=$('#p-StudentEdit');if(!need(d,[F(d,'이름'),F(d,'학부모 연락처')]))return;cur().n=F(d,'이름').value.trim();S.cur=F(d,'이름').value.trim();say('학생 정보를 저장했습니다.')},
+  StudentLeave:()=>{const s=cur(),now=$$('#p-StudentLeave input')[1].checked;if(!now){s.leave=true;return say('12월 31일까지 이용한 뒤 퇴원합니다.')}
+    S.left.push({n:s.n,id:s.id,off:today,con:s.now,prog:s.prog,s});S.stu=S.stu.filter(x=>x!==s);S.cur=mine()[0].n;S.lcur=s.n;close();go('StudentLeft');toast('퇴원 처리했습니다.')},
+  StudentRejoin:()=>{const x=ctx.x;S.left=S.left.filter(l=>l!==x);S.stu.push({...(x.s||{pay:'원장 일괄결제',ord:97,tel:'010-****-2020',nw:false,both:true,con:'Zoom 2',recv:true,agree:true,chg:2,reset:1,hist:[],pl:'',cons:[]}),n:x.n,id:x.id,now:x.con,prog:x.prog,cls:'',t:'',st:'미발송',st2:'미발송',paid:false,on:false,book:'미주문',leave:false,lock:true});S.cur=x.n;S.filt='전체 학생';close();go('StudentSummary');toast('재등록했습니다. 다음 달 주문부터 이용할 수 있습니다.')},
+  ClassChange:()=>{cur().cls=F($('#p-ClassChange'),'변경할 반').value;say('반을 변경했습니다.')},
+  ContentChange:()=>{const s=cur(),d=$('#p-ContentChange'),v=F(d,'변경 콘텐츠').value,c=S.mode==='class'?F(d,'반 이동').value:s.cls;const w=x=>S.mode==='class'?'<br>'+esc(x||'미배정'):'';s.hist.unshift([esc(F(d,'적용일').value).replace(/\./g,'. '),s.now+w(s.cls),v+w(c),'상위/하위 반 이동']);s.now=v;s.prog='Unit 1 Lesson 1';s.cls=c;s.chg--;say('콘텐츠를 변경했습니다.')},
+  PassManage:()=>say('Pass를 적용했습니다.'),
+  ResultResetLesson:()=>{cur().reset--;say('학습 결과를 초기화했습니다.')},ResultReset:()=>{cur().reset--;say('학습 결과를 초기화했습니다.')},
+  PlacementSend:()=>say('레벨 테스트를 보냈습니다.'),PlacementReset:()=>{cur().pl='';say('테스트를 초기화했습니다.')},
+  ConsultRegister:()=>{const d=$('#p-ConsultRegister'),t=$('textarea',d);if(!need(d,[F(d,'구분'),t]))return;cur().cons.unshift([F(d,'상담일자').value.replace(/\./g,'. '),F(d,'구분').value,t.value,F(d,'상담자').value]);say('상담 내용을 등록했습니다.')},
+  TeacherRegister:()=>{const d=$('#p-TeacherRegister');if(!need(d,[F(d,'이름'),F(d,'연락처'),F(d,'아이디'),F(d,'비밀번호')]))return;const n=F(d,'이름').value.trim();S.teachers.push({n,id:F(d,'아이디').value.trim()});S.tch=n;say('선생님을 등록했습니다.')},
+  TeacherEdit:()=>{const d=$('#p-TeacherEdit'),t=S.teachers.find(x=>x.n===S.tch),n=F(d,'이름').value.trim();if(!need(d,[F(d,'이름')]))return;S.classes.forEach(c=>{if(c.t===t.n)c.t=n});S.stu.forEach(s=>{if(s.t===t.n)s.t=n});t.n=S.tch=n;say('선생님 정보를 저장했습니다.')},
+  TeacherAssign:()=>{ctx.L[0].forEach(n=>stu(n).t='');ctx.L[1].forEach(n=>stu(n).t=ctx.T);say('담당 학생을 저장했습니다.')},
+  TeacherLeave:()=>{const v=F($('#p-TeacherLeave'),'인계할 선생님').value,to=v==='미배정으로 두기'?'':v,o=S.tch;S.classes.forEach(c=>{if(c.t===o)c.t=to||'미배정'});S.stu.forEach(s=>{if(s.t===o)s.t=to});S.teachers.find(t=>t.n===o).off=today;S.tl=o;close();go('TeacherLeft');toast('퇴사 처리했습니다.')},
+  TeacherReactivate:()=>{const t=S.teachers.find(x=>x.n===S.tl);t.off='';S.tch=t.n;close();go('Teacher');toast('계정을 다시 활성화했습니다.')},
+  ClassRegister:()=>{const d=$('#p-ClassRegister');if(!need(d,[F(d,'반 이름'),F(d,'담당 선생님')]))return;const n=F(d,'반 이름').value.trim();if(S.classes.some(c=>c.n===n))return toast('이미 있는 반 이름입니다.');S.classes.push({n,t:F(d,'담당 선생님').value,c:F(d,'학습 교재').value});S.cls=n;say('반을 등록했습니다.')},
+  ClassEdit:()=>{const d=$('#p-ClassEdit'),c=S.classes.find(x=>x.n===S.cls),n=F(d,'반 이름').value.trim();if(!need(d,[F(d,'반 이름')]))return;S.stu.forEach(s=>{if(s.cls===c.n)s.cls=n});Object.assign(c,{n,t:F(d,'담당 선생님').value,c:F(d,'학습 콘텐츠').value});S.cls=n;say('반 정보를 저장했습니다.')},
+  ClassMove:()=>{const v=F($('#p-ClassMove'),'이동할 반').value,k=pickA.size;pickA.forEach(n=>stu(n).cls=v);say(`${k}명을 ${v}으로 옮겼습니다.`)},
+  ClassUnassign:()=>{const k=pickA.size;pickA.forEach(n=>stu(n).cls='');say(`${k}명의 배정을 해제했습니다.`)},
+  ClassDelete:()=>{S.classes=S.classes.filter(c=>c.n!==S.cls);S.cls=S.classes[0]?.n;say('반을 삭제했습니다.')},
+  AcademyEdit:()=>{const d=$('#p-AcademyEdit'),i=$$('input',d);if(!need(d,[i[0],i[2]]))return;S.acad={n:i[0].value,tel:i[1].value,addr:i[2].value,sub:i[3].value};say('학원 정보를 저장했습니다.')},
+  ModeBlocked:()=>{close();go('ClassManage')}
+};
+
+/* ---------- 이벤트 ---------- */
+const toggle=r=>{const i=+r.dataset.i;openRow=openRow===i?-1:i;
+  /* 다시 그리지 않고 상태만 바꿔야 펼침·접힘 움직임이 보임 */
+  $$('.ord',sec('Delivery')).forEach(o=>{const on=+o.dataset.i===openRow;o.classList.toggle('on',on);o.nextElementSibling.classList.toggle('on',on);$('.ac',o).setAttribute('aria-expanded',on)})};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target.closest('a[href="#terms"]')){e.preventDefault();return later()}
+  if(!b&&e.target.closest('.ord'))return toggle(e.target.closest('.ord'));
+  if(!b||b.disabled)return;
+  const t=b.textContent.trim(),d=b.closest('dialog');
+  if(b.classList.contains('ac'))return toggle(b.closest('tr'));
+  if(b.dataset.s){const[k,v]=b.dataset.s.split('=');S[k]=k==='plan'?+v:v;S.filt='';
+    if(S.role==='teacher'){if(!mine().some(s=>s.n===S.cur))S.cur=mine()[0]?.n;if(!['학생','콘텐츠'].includes(menuOf(here))||here==='StudentPayment'||here==='StudentLeft')return go('StudentSummary')}
+    if(k==='plan')return go(S.role==='teacher'?here:here==='OrderParent'?here:'OrderOwner');
+    if(k==='late'&&v!=='ok'&&S.role==='owner')return go('StudentSummary');
+    if(S.mode!=='class'&&here==='ClassManage')return go('StudentSummary');return draw()}
+  if(b.id==='again'){S=init();pickA=new Set(['김지민','이도현']);pickN=new Set(['김민준','오지훈']);oq='';ost=bst='전체 상태';openRow=-1;dq='';dst='전체 배송 상태';F(sec('Delivery'),'배송 상태').value=dst;F(sec('Delivery'),'학생명 또는 교재명 검색').value='';go('OrderOwner');return toast('처음 상태로 되돌렸습니다.')}
+  if(b.dataset.go)return oq='',openRow=-1,go(b.dataset.go);
+  if(b.getAttribute('role')==='switch'){const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);return toast(on?'학생에게 Report를 공개합니다.':'Report 공개를 껐습니다.')}
+  if(d){const id=d.id.slice(2),pk=b.closest('.pick,.opt');
+    if(pk){$$('button',pk).forEach(x=>x.classList.toggle(pk.classList.contains('pick')?'l':'on',x===b));if(pk.classList.contains('days')||!pk.closest('#p-ListeningRecord'))return;const n=t.replace('레벨 ','');$('.lvt',d).textContent=n==='3'?'레벨 3 · 완료한 Day 3개':`레벨 ${n} · 예시 없음`;$('table',d).style.visibility=n==='3'?'':'hidden';return}
+    if(b.closest('.tabs'))return reset(t==='Result'?'ResultResetLesson':'ResultReset');
+    if(id==='TeacherAssign'&&/배정 →|← 해제/.test(t)){const i=t==='배정 →'?0:1,P=$$(`input[data-i="${i}"][value]:checked`,d).map(x=>x.value).filter(n=>n!=='on');ctx.L[i]=ctx.L[i].filter(n=>!P.includes(n));ctx.L[1-i].push(...P);return assignDraw()}
+    if(t==='취소'||t==='닫기'||t==='나중에')return close();
+    if(b===d.firstElementChild.lastElementChild.lastElementChild)return OK[id]?.();
+    if(t==='중복체크')return toast($('[aria-label="아이디"]',d).value?'사용할 수 있는 아이디입니다. (예시)':'아이디를 입력해 주세요.');
+    return later()}
+  if(b.dataset.tab)return go(TAB[b.dataset.tab]);
+  if(b.classList.contains('un')){bst='미주문';return draw()}
+  if(b.classList.contains('it')){
+    if(here==='Content'){if(b.closest('.books'))cbook=t;else course=t;return draw()}
+    if(here==='AcademyBoard'){$$('.it',sec(here)).forEach(x=>x.classList.toggle('on',x===b));cat=t;return draw()}
+    const n=b.dataset.n,k={Teacher:'tch',TeacherLeft:'tl',ClassManage:'cls',StudentLeft:'lcur'}[here]||'cur';S[k]=n;if(k==='cls')pickA=new Set();const y=b.closest('.scroll')?.scrollTop||0;draw();const l=$('.list .scroll',sec(here));if(l)l.scrollTop=y;return}
+  if(here.startsWith('Academy')&&b.closest('.tabs'))return go(t==='학원 정보'?'AcademyInfo':'AcademyBoard');
+  if(/명 배정하기$/.test(t)){const k=pickN.size;pickN.forEach(n=>stu(n).cls=S.cls);draw();return toast(`${k}명을 ${S.cls}에 배정했습니다.`)}
+  if(DO[t])return DO[t](b);
+  later()});
+document.addEventListener('change',e=>{const x=e.target,k=x.dataset.k,s=stu(nameOf(x));
+  if(x.classList.contains('bad'))x.classList.remove('bad');
+  if(x.name==='m')$$('input[name=m]').forEach(r=>r.closest('label').style.borderColor=r.checked?'#3893ff':'#d5dae3');
+  if(x.type==='radio'&&x.closest('dialog'))$$(`input[name="${x.name}"]`).forEach(r=>r.closest('label').style.borderColor=r.checked?'#3893ff':'#d5dae3');
+  if(x.getAttribute('aria-label')==='변경 콘텐츠')return review();
+  if(x.closest('.terms')&&x.closest('label').textContent.includes('전체 약관'))return $$('.terms input').forEach(i=>i.checked=x.checked);
+  if(x.getAttribute('aria-label')==='배송 상태'){dst=x.value;openRow=-1;return draw()}
+  if(!k||k==='q'||k==='oq')return;
+  if(k==='filt'){if(x.value==='퇴원 학생')return go('StudentLeft');S.filt=x.value;if(here==='StudentLeft')return go('StudentSummary')}
+  else if(k==='tf')return go(x.value==='퇴사'?'TeacherLeft':'Teacher');
+  else if(k==='ost')ost=x.value;else if(k==='bst')bst=x.value;
+  else if(k==='on'||k==='recv'||k==='bon')s[k]=x.checked;else if(k==='con'||k==='bk')s[k]=x.value;else if(k==='per')s.both=x.value!=='다음 달';
+  else if(k==='all')pays(here==='OrderParent'?'학부모 결제':'원장 일괄결제').forEach(s=>s.on=x.checked);
+  else if(k==='allB')bookList().forEach(s=>s.bon=x.checked);
+  else if(k==='pa'||k==='pn'){const P=k==='pa'?pickA:pickN;x.checked?P.add(x.value):P.delete(x.value)}
+  else if(k==='allA')pickA=new Set(x.checked?inCls(S.cls).map(s=>s.n):[]);else if(k==='allN')pickN=new Set(x.checked?S.stu.filter(s=>!s.cls).map(s=>s.n):[]);
+  else if(k==='blk')return $$('.to',x.closest('dialog')).forEach(t=>t.textContent=x.value);
+  else if(k==='tall')return $$(`input[data-i="${x.dataset.i}"]`,x.closest('dialog')).forEach(i=>i.checked=x.checked);
+  else return;
+  const l=x.getAttribute('aria-label'),v=x.value;draw();(l?F(sec(here),l):$(`input[data-k="${k}"][value="${v}"]`,sec(here)))?.focus()});
+document.addEventListener('input',e=>{const x=e.target,k=x.dataset.k;
+  if(here==='AcademyBoard'&&x.getAttribute('aria-label')==='제목 검색')return $$('tbody tr',sec(here)).forEach(r=>r.hidden=!r.textContent.includes(x.value));
+  if(x.getAttribute('aria-label')==='학생명 또는 교재명 검색'){dq=x.value.trim();openRow=-1;return draw()}
+  if((k!=='q'&&k!=='oq')||e.isComposing)return;find(x)});
+document.addEventListener('compositionend',e=>{if(/^o?q$/.test(e.target.dataset.k||''))find(e.target)});
+const find=x=>{const k=x.dataset.k,p=x.selectionStart;k==='q'?S.q=x.value:oq=x.value;draw();const n=$(`[data-k="${k}"]`,sec(here));n.focus();n.setSelectionRange(p,p)};
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+/* ---------- 시작 ---------- */
+const range=(a,b)=>Array.from({length:Math.abs(b-a)+1},(_,i)=>String(a<b?a+i:a-i));
+fill(sec('Delivery'),'배송 상태',['전체 배송 상태','배송 준비 중','배송중','배송 완료']);
+{const d=$('#p-StudentRegister');fill(d,'년',['년',...range(2022,2008)]);fill(d,'월',['월',...range(1,12)]);fill(d,'일',['일',...range(1,31)]);
+ const g=['초등 1학년','초등 2학년','초등 3학년','초등 4학년','초등 5학년','초등 6학년','중등 1학년','중등 2학년','중등 3학년'];fill(d,'학년',['선택',...g]);fill($('#p-StudentEdit'),'학년',g,'초등 3학년');
+ fill($('#p-ConsultRegister'),'구분',['선택','신규','학습']);fill($('#p-ConsultRegister'),'상담자',teachers(),'박지은');fill($('#p-ClassRegister'),'학습 교재',RS)}
+const fit=()=>{const w=(document.documentElement.clientWidth-40)/1280,h=(innerHeight-$('.demo').offsetHeight-44)/800;document.documentElement.style.setProperty('--z',Math.min(w,Math.max(1,Math.min(h,1.35))))};addEventListener('resize',fit);fit();
+const start=d=>{if(d?.S)S=d.S;const h=(d?.here||location.hash.slice(1));go(sec(h)?h:'OrderOwner')};
+window.claude?.hot?.snapshot(()=>({S,here}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==here&&sec(h))go(h)});
+}
+
+</script>
+</body>
+</html>
