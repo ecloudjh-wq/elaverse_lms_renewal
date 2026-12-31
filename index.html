@@ -46,7 +46,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-co
 .row{display:flex;align-items:center;gap:8px;min-height:82px;padding:12px 24px;border:1px solid #dde1e8;border-radius:8px;font-size:16px;line-height:24px}.row>b{width:142px;font-size:18px}.row>i{width:1px;height:28px;margin-right:24px;background:#d5dae3}.row>div{flex:1}.row.pay{padding:8px 24px}.pay>i{height:60px}.pl{display:flex;align-items:center;gap:10px;height:44px;font-size:15px}.pl+.pl{border-top:1px solid #edf0f4}.pl>b{width:122px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cd{padding:12px 18px;border:1px solid #e3e7ed;border-radius:8px;line-height:22px}.cd span{font-size:14px;color:#444}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.chip{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border:1px solid #d5dae3;border-radius:8px;font-size:15px;line-height:19px}.chip small{font-size:13px}.chip.on{border-color:#3893ff;background:#eef5ff}
 .info{display:flex;gap:40px;padding:18px 28px;border-radius:8px;background:#eef5ff;font-size:16px}
-.ft{display:flex;align-items:center;gap:20px;padding-top:14px;border-top:1px solid #e1e5eb;font-size:17px;color:#444;white-space:nowrap;flex:none}.ft em{margin-left:8px;font-style:normal;font-size:26px;color:#1768c2}.ft u{margin-right:-12px}.ft .b+.b{margin-left:-8px}.un{border:0;background:none;color:#444;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.ft{display:flex;align-items:center;gap:20px;padding-top:14px;border-top:1px solid #e1e5eb;font-size:17px;color:#444;white-space:nowrap;flex:none}.ft>b{display:flex;align-items:center}.ft em{margin-left:8px;font-style:normal;font-size:26px;color:#1768c2}.ft u{margin-right:-12px}.ft .b+.b{margin-left:-8px}.un{border:0;background:none;color:#444;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 [role=switch]{background:#8a93a3!important;transition:background .22s ease}[role=switch] span{transition:left .22s ease}[role=switch][aria-checked=true]{background:#3893ff!important}[role=switch]:disabled{background:#c5cad3!important}[role=switch] span{left:3px!important;right:auto!important}[role=switch][aria-checked=true] span{left:21px!important}
 .ord{cursor:pointer}.ord td{transition:background .32s ease}.ord:hover td{background:#f3f6fa}.ord.on td{background:#eef5ff;border-color:transparent;font-weight:700}.ac{width:32px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:#5c626d}.ac svg{display:block;margin:auto;transition:transform .32s ease}.ac[aria-expanded=true]{color:#1768c2}.ac[aria-expanded=true] svg{transform:rotate(180deg)}
 .t td.acc{height:0;padding:0;border:0;background:#f7faff;text-align:left;font-size:15px}
@@ -503,7 +503,7 @@ const TEL=['2345','5678','9012','3456','7890','1122','3344'];
 const init=()=>{
   const names=[...IDS,...OWN.concat(PAR).filter(n=>!IDS.includes(n))]; let k=0,m=0;
   const st={'박민재':'결제 대기','양준호':'재발송됨','한지우':'결제 완료','송예린':'결제 완료','박서연':'결제 대기'};
-  return {plan:1,mode:'class',role:'owner',late:'ok',cur:'김지민',cls:'초등 A반',tch:'이서현',filt:'전체 학생',
+  return {plan:1,mode:'class',role:'owner',late:'ok',cur:'김지민',cls:'초등 A반',tch:'이서현',fg:'',fs:'',
     acad:{n:'엘리아 영어학원',tel:'02-1234-5678',addr:'서울시 강남구 논현로 12',sub:''},
     teachers:[{n:'이서현',id:'elateacher01'},{n:'박지은',id:'elateacher02'},{n:'최민정',id:'elateacher03'},{n:'윤지호',id:'elateacher04',off:'2026. 11. 30'}],
     classes:[{n:'초등 A반',t:'박지은',c:'Zoom 2-3'},{n:'초등 B반',t:'이서현',c:'Zoom 2-2'},{n:'초등 C반',t:'최민정',c:'Reading Spark 1'},{n:'초등 D반',t:'최민정',c:'Reading Spark 2'}],
@@ -572,13 +572,18 @@ const heads=(id,h,p)=>{const s=sec(id);$('h1',s).textContent=h;$('p',s).textCont
 
 /* 학생 */
 const TAB={'요약':'StudentSummary','학습관리':'StudentStudy','결제내역':'StudentPayment','Placement':'StudentPlacement','상담 기록':'StudentConsult'};
+/* 학생 필터: 반(개별 관리는 담당 선생님) + 상태. 선생님 계정은 담당/미배정만 구분 */
+const locked=s=>!!s.lock||(S.late==='lock'&&!done(s));
+const STATE=['전체 상태','보호자 미동의','학습 잠금','퇴원'];
+const groups=()=>S.role==='teacher'?['담당·미배정 전체','담당 학생','미배정 학생']:S.mode==='class'?['전체 반',...S.classes.map(c=>c.n),'미배정']:['전체 선생님',...teachers(),'미배정'];
+const stuList=()=>{const G=groups();if(!G.includes(S.fg))S.fg=G[0];if(S.role==='teacher'||!STATE.includes(S.fs))S.fs=STATE[0];
+  return mine().filter(x=>(S.fg===G[0]||(S.fg.startsWith('미배정')?free(x):S.fg==='담당 학생'?!free(x):(S.mode==='class'?x.cls:x.t)===S.fg))&&(S.fs===STATE[0]||(S.fs==='학습 잠금'?locked(x):!x.agree)))};
+const stuFilter=left=>{const G=groups(),t=S.role==='teacher';return sel('fg',G,left?G[0]:S.fg,'100%',t?'학생 필터':S.mode==='class'?'반 필터':'담당 선생님 필터').replace('<select',left?'<select disabled':'<select')+(t?'':sel('fs',STATE,left?'퇴원':S.fs,'100%','상태 필터'))};
 const student=(id,tab,inner,h=604)=>{
   const s=cur(),t=S.role==='teacher',e=sec(id),L=mine();
-  const filt=t?['담당·미배정 전체','담당 학생','미배정 학생']:['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','보호자 미동의','퇴원 학생'];
-  if(!filt.includes(S.filt))S.filt=filt[0];
-  const list=L.filter(x=>S.filt===filt[0]||(S.filt==='보호자 미동의'?!x.agree:S.filt==='미배정 학생'?free(x):S.filt==='담당 학생'?!free(x):x.cls===S.filt));
+  const list=stuList();
   const q=S.q||'';
-  $('.list',e).innerHTML=`<input class="f" data-k="q" type="search" aria-label="학생명 및 ID 검색" placeholder="학생명 및 ID 검색" value="${esc(q)}">${sel('filt',filt,S.filt,'100%','학생 필터')}<div class="scroll">${items(list.filter(x=>(x.n+x.id).includes(q)).map(x=>[x.n,x.id+(t&&free(x)?' · 미배정':'')]),s.n)}</div>`;
+  $('.list',e).innerHTML=`<input class="f" data-k="q" type="search" aria-label="학생명 및 ID 검색" placeholder="학생명 및 ID 검색" value="${esc(q)}">${stuFilter()}<div class="scroll">${items(list.filter(x=>(x.n+x.id).includes(q)).map(x=>[x.n,x.id+(t&&free(x)?' · 미배정':!t&&locked(x)?' · 학습 잠금':'')]),s.n)}</div>`;
   $('.right',e).innerHTML=`<span>${t?`담당 학생 ${ofT('박지은').length}명 · 미배정 ${L.filter(free).length}명`:`전체 학생 ${L.length}명`}</span>${btn('학생 등록','g p')}`;
   $('.ttl p',e).textContent=t?'담당 학생과 미배정 학생의 기본 정보와 학습 현황을 관리할 수 있습니다.':'학생별 기본 정보, 학습 현황 및 결제 내역을 관리할 수 있습니다.';
   const tabs=Object.keys(TAB).filter(x=>!t||x!=='결제내역');
@@ -609,7 +614,7 @@ R.StudentPayment=()=>{const s=cur(),ok=done(s);student('StudentPayment','결제�
 R.StudentPlacement=()=>{const s=cur();student('StudentPlacement','Placement',`<h3>Placement Test</h3><div class="bar bx"><b>응시 상태</b>${s.pl?st(1,'완료'):st(2,'미응시')}<b style="margin-left:60px">응시일</b><span>${s.pl||'-'}</span><u></u>${s.pl?btn('Report','l')+btn('테스트 초기화'):btn('응시하기','l')}</div>`)};
 R.StudentConsult=()=>{const s=cur();student('StudentConsult','상담 기록',`<div class="bar"><h3>상담 기록 <small>${s.cons.length}건</small></h3><u></u>${btn('상담 등록하기','l')}</div>`+table([['상담일자',18],['구분',16],['상담내역',48],['상담자',18]],s.cons.map(r=>[r[0],r[1],`<div style="text-align:left">${esc(r[2])}</div>`,r[3]]),'등록된 상담 기록이 없습니다.'))};
 R.StudentLeft=()=>{const e=sec('StudentLeft'),x=S.left.find(l=>l.n===S.lcur)||S.left[0];
-  $('.list',e).innerHTML=sel('filt',['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','보호자 미동의','퇴원 학생'],'퇴원 학생','100%','학생 필터')+`<div class="scroll">${items(S.left.map(l=>[l.n,l.id]),x?.n)}</div>`;
+  $('.list',e).innerHTML=stuFilter(true)+`<div class="scroll">${items(S.left.map(l=>[l.n,l.id]),x?.n)}</div>`;
   $('.right',e).innerHTML=`<span>퇴원 학생 ${S.left.length}명</span>`;
   $('.det',e).innerHTML=x?`<div class="hd"><h2>${esc(x.n)}</h2><span>${x.id}</span>${st(2,'퇴원')}<u></u>${btn('재등록','p')}</div>`+row('퇴원일',x.off)+row('이용 상태','학습 잠금')+row('마지막 학습',`<b>${x.con}</b><br>${x.prog}`)+row('다시 등록하면','다음 달 주문부터 이용 재개<br><small>다음 달 1일까지 학습 잠금 유지</small>'):'<p class="none">퇴원한 학생이 없습니다.</p>'};
 
@@ -639,7 +644,7 @@ const TODO=()=>{const P=pays('학부모 결제'),lock=S.late==='lock'?'학습 �
   ['원장 결제 필요',pays('원장 일괄결제').filter(s=>!s.paid).length,lock,()=>go('OrderOwner')],
   ['결제 링크 미발송',P.filter(s=>s.st==='미발송').length,lock,()=>{ost='미발송';go('OrderParent')}],
   ['학부모 결제 대기',P.filter(s=>s.st==='결제 대기'||s.st==='재발송됨').length,lock,()=>{ost='결제 대기·재발송됨';go('OrderParent')}],
-  ['보호자 미동의',S.stu.filter(s=>!s.agree).length,'학생 로그인 불가',()=>{S.filt='보호자 미동의';S.cur=S.stu.find(s=>!s.agree).n;go('StudentSummary')}],
+  ['보호자 미동의',S.stu.filter(s=>!s.agree).length,'학생 로그인 불가',()=>{S.fg='';S.fs='보호자 미동의';S.cur=S.stu.find(s=>!s.agree).n;go('StudentSummary')}],
   ...(S.plan===2?[['교재 미주문',bookList().filter(s=>s.book==='미주문').length,'교재 배송 안 됨',()=>{bst='미주문';go('Book')}]]:[]),
   ['미배정 학생',S.stu.filter(s=>!(S.mode==='class'?s.cls:s.t)).length,S.mode==='class'?'소속 반 없음':'담당 선생님 없음',()=>go(S.mode==='class'?'ClassManage':'Teacher')]
 ].filter(x=>x[1])};
@@ -672,7 +677,7 @@ const order=par=>{const p2=S.plan===2,id=par?'OrderParent':'OrderOwner',e=sec(id
   $('.card',e).innerHTML=`<div class="tabs big"><button class="${par?'':'on'}" data-go="OrderOwner">원장 일괄결제 ${pays('원장 일괄결제').length}명</button><button class="${par?'on':''}" data-go="OrderParent">학부모 결제 ${pays('학부모 결제').length}명</button></div>
 <div class="bar"><label><input type="checkbox" data-k="all"${O.length&&C.length===O.length?' checked':''}${O.length?'':' disabled'}> <b>전체 선택 (${O.length}명)</b></label>${btn(p2?'콘텐츠 일괄 변경':'교재 일괄 변경','',C.length?'':'disabled')}${par?sel('ost',['전체 상태','미발송','결제 대기·재발송됨','결제 대기','재발송됨','결제 완료'],ost,'180px','발송 상태'):''}<u></u><input class="f" type="search" data-k="oq" aria-label="학생명 검색" placeholder="학생명 검색" value="${esc(oq)}" style="width:230px"></div>
 <div class="scroll">${table(cols,rows,'해당하는 학생이 없습니다.')}</div>
-<div class="ft"><span>선택 학생 ${C.length}명</span>${p2?'':`<span>교재 ${C.filter(s=>s.recv).length}권</span>`}<b>${par?'결제 요청 금액':'결제 예정 금액'} <em>${won(sum(C))}</em></b><u></u>${btn(par?'결제 링크 일괄 발송':p2?'결제 확인 및 일괄 결제':'주문 확인 및 일괄 결제','g p',`style="width:250px"${C.length?'':' disabled'}`)}</div>`;
+<div class="ft"><span>선택 학생 ${C.length}명</span>${p2?'':`<span>배송 교재 ${C.filter(s=>s.recv).length}권</span>`}<b>${par?'결제 요청 금액':'결제 예정 금액'} <em>${won(sum(C))}</em></b><u></u>${btn(par?'결제 링크 일괄 발송':p2?'결제 확인 및 일괄 결제':'주문 확인 및 일괄 결제','g p',`style="width:250px"${C.length?'':' disabled'}`)}</div>`;
   $('.scroll',e).scrollTop=y;return C};
 R.OrderOwner=()=>order(0);R.OrderParent=()=>order(1);
 const picked=()=>S.stu.filter(s=>s.on&&(here==='OrderParent'?s.pay==='학부모 결제'&&s.st==='미발송':s.pay==='원장 일괄결제'&&!s.paid)).sort((a,b)=>a.ord-b.ord);
@@ -705,6 +710,11 @@ const go=id=>{here=id;$$('main>section').forEach(s=>s.hidden=s.id!=='s-'+id);sid
 const side=()=>{const on=menuOf(here);$('nav').innerHTML=MENU.filter(m=>(S.role==='owner'||['학생','콘텐츠'].includes(m[0]))&&(S.mode==='class'||m[0]!=='반 관리')).map(m=>`<button class="${m[0]===on?'on':''}" data-go="${m[2]}"${m[0]===on?' aria-current="page"':''}><i class="i-${m[1]}"></i>${m[0]}</button>`).join('');
   $$('.demo button[data-s]').forEach(b=>{const[k,v]=b.dataset.s.split('=');b.setAttribute('aria-pressed',String(S[k])===v)})};
 const draw=()=>{side();R[here]?.()};
+
+/* 시안 막대의 미결제 상황: 대부분 결제를 마치고 일부 학생만 미결제로 남긴 예시. '정상'으로 돌아오면 원래 데이터로 복구 */
+const LATE=['김지민','정하린','김도윤','윤하늘','박민재','양준호'];
+const lateData=v=>{if(v==='ok'){if(S.base)S.stu=JSON.parse(S.base);S.base='';if(!stu(S.cur))S.cur=S.stu[0].n;return}if(S.base)return;S.base=JSON.stringify(S.stu);
+  S.stu.forEach(s=>{if(LATE.includes(s.n))return;if(s.pay==='학부모 결제')s.st='결제 완료';else s.paid=true;s.on=false;s.book='주문 완료'})};
 
 /* ---------- 버튼 동작: 화면 ---------- */
 const nameOf=b=>b.closest('tr')?.dataset.n;
@@ -779,12 +789,12 @@ const OK={
     if(stu(n))return toast('시안에서는 같은 이름을 등록할 수 없습니다.');
     const t=S.role==='teacher';
     S.stu.push({n,id:v('아이디').value.trim(),pay:'원장 일괄결제',ord:98,tel:v('학부모 연락처').value,cls:v('수강반').value==='미배정반'?'':v('수강반').value,t:t?'박지은':'',nw:true,both:true,con:RS[0],recv:true,st:'미발송',paid:false,on:false,book:'미주문',agree:!kid,now:RS[0],prog:'학습 전',chg:2,reset:1,hist:[],pl:'',cons:[]});
-    S.cur=n;S.filt='전체 학생';close();go('StudentSummary');if(kid){DO['동의 링크 발송']()}else toast('학생을 등록했습니다.')},
+    S.cur=n;S.fg=S.fs='';close();go('StudentSummary');if(kid){DO['동의 링크 발송']()}else toast('학생을 등록했습니다.')},
   ConsentSend:()=>say('동의 링크를 보냈습니다. 보호자가 동의하면 로그인할 수 있습니다.'),
   StudentEdit:()=>{const d=$('#p-StudentEdit');if(!need(d,[F(d,'이름'),F(d,'학부모 연락처')]))return;cur().n=F(d,'이름').value.trim();S.cur=F(d,'이름').value.trim();say('학생 정보를 저장했습니다.')},
   StudentLeave:()=>{const s=cur(),now=$$('#p-StudentLeave input')[1].checked;if(!now){s.leave=true;return say('12월 31일까지 이용한 뒤 퇴원합니다.')}
     S.left.push({n:s.n,id:s.id,off:today,con:s.now,prog:s.prog,s});S.stu=S.stu.filter(x=>x!==s);S.cur=mine()[0].n;S.lcur=s.n;close();go('StudentLeft');toast('퇴원 처리했습니다.')},
-  StudentRejoin:()=>{const x=ctx.x;S.left=S.left.filter(l=>l!==x);S.stu.push({...(x.s||{pay:'원장 일괄결제',ord:97,tel:'010-****-2020',nw:false,both:true,con:'Zoom 2',recv:true,agree:true,chg:2,reset:1,hist:[],pl:'',cons:[]}),n:x.n,id:x.id,now:x.con,prog:x.prog,cls:'',t:'',st:'미발송',paid:false,on:false,book:'미주문',leave:false,lock:true});S.cur=x.n;S.filt='전체 학생';close();go('StudentSummary');toast('재등록했습니다. 다음 달 주문부터 이용할 수 있습니다.')},
+  StudentRejoin:()=>{const x=ctx.x;S.left=S.left.filter(l=>l!==x);S.stu.push({...(x.s||{pay:'원장 일괄결제',ord:97,tel:'010-****-2020',nw:false,both:true,con:'Zoom 2',recv:true,agree:true,chg:2,reset:1,hist:[],pl:'',cons:[]}),n:x.n,id:x.id,now:x.con,prog:x.prog,cls:'',t:'',st:'미발송',paid:false,on:false,book:'미주문',leave:false,lock:true});S.cur=x.n;S.fg=S.fs='';close();go('StudentSummary');toast('재등록했습니다. 다음 달 주문부터 이용할 수 있습니다.')},
   ClassChange:()=>{cur().cls=F($('#p-ClassChange'),'변경할 반').value;say('반을 변경했습니다.')},
   ContentChange:()=>{const s=cur(),d=$('#p-ContentChange'),v=F(d,'변경 콘텐츠').value,c=S.mode==='class'?F(d,'반 이동').value:s.cls;const w=x=>S.mode==='class'?'<br>'+esc(x||'미배정'):'';s.hist.unshift([esc(F(d,'적용일').value).replace(/\./g,'. '),s.now+w(s.cls),v+w(c),'상위/하위 반 이동']);s.now=v;s.prog='Unit 1 Lesson 1';s.cls=c;s.chg--;say('콘텐츠를 변경했습니다.')},
   PassManage:()=>say('Pass를 적용했습니다.'),
@@ -818,7 +828,7 @@ document.addEventListener('click',e=>{
   if(!b||b.disabled)return;
   const t=b.textContent.trim(),d=b.closest('dialog');
   if(b.classList.contains('ac'))return toggle(b.closest('tr'));
-  if(b.dataset.s){const[k,v]=b.dataset.s.split('=');S[k]=k==='plan'?+v:v;S.filt='';
+  if(b.dataset.s){const[k,v]=b.dataset.s.split('=');S[k]=k==='plan'?+v:v;S.fg=S.fs='';if(k==='late')lateData(v);
     if(S.role==='teacher'){if(!mine().some(s=>s.n===S.cur))S.cur=mine()[0]?.n;if(!['학생','콘텐츠'].includes(menuOf(here))||here==='StudentPayment'||here==='StudentLeft')return go('StudentSummary')}
     if(k==='plan')return go(S.role==='teacher'?here:here==='OrderParent'?here:'OrderOwner');
     if(k==='late'&&v!=='ok'&&S.role==='owner')return go('StudentSummary');
@@ -853,7 +863,7 @@ document.addEventListener('change',e=>{const x=e.target,k=x.dataset.k,s=stu(name
   if(x.closest('.terms')&&x.closest('label').textContent.includes('전체 약관'))return $$('.terms input').forEach(i=>i.checked=x.checked);
   if(x.getAttribute('aria-label')==='배송 상태'){dst=x.value;openRow=-1;return draw()}
   if(!k||k==='q'||k==='oq')return;
-  if(k==='filt'){if(x.value==='퇴원 학생')return go('StudentLeft');S.filt=x.value;if(here==='StudentLeft')return go('StudentSummary')}
+  if(k==='fg'||k==='fs'){if(x.value==='퇴원'){S.fg='';return go('StudentLeft')};S[k]=x.value;const L=stuList();if(L.length&&!L.includes(cur()))S.cur=L[0].n;if(here==='StudentLeft')return go('StudentSummary')}
   else if(k==='tf')return go(x.value==='퇴사'?'TeacherLeft':'Teacher');
   else if(k==='ost')ost=x.value;else if(k==='bst')bst=x.value;
   else if(k==='on'||k==='recv'||k==='bon')s[k]=x.checked;else if(k==='con'||k==='bk')s[k]=x.value;else if(k==='per')s.both=x.value!=='다음 달';
