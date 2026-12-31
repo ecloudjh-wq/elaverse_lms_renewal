@@ -53,6 +53,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-co
 .acc>div{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .32s ease,opacity .32s ease,visibility .32s}.fold.on .acc>div{grid-template-rows:1fr;visibility:visible;opacity:1}
 .acc>div>div{min-height:0;overflow:hidden;padding:0 24px}.acc>div>div>:first-child{padding-top:14px}.acc>div>div>:last-child{padding-bottom:16px}.al{display:flex;align-items:center;margin-top:10px}.al span{width:30%}.al span:nth-child(2){width:18%}.al span:nth-child(3){flex:1}
 /* 팝업 */
+dialog,.dlg{word-break:keep-all}
 dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;border:0;border-radius:14px;background:#fff;color:#111;overflow:auto;zoom:var(--z,1)}dialog::backdrop{background:#0d1524a6}
 .pb{display:flex;flex-direction:column;gap:12px}.ln{display:flex;justify-content:space-between;align-items:baseline}.tot{padding-top:14px;border-top:1px solid #d5dae3}.tot b:last-child{font-size:24px;color:#1768c2}.nt{font-size:14px;line-height:22px;color:#555}.fd{display:flex;align-items:center;gap:12px}.fd b{width:120px}.fd select{flex:1}
 .chg div{display:flex;padding:9px 0;border-bottom:1px solid #e1e5eb;font-size:15px}.chg b{width:90px}.chg span{flex:1}.chg span:nth-child(3){flex:0 0 30px}.chg .nt{padding-top:8px}
@@ -229,6 +230,13 @@ dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;borde
 <div><h1 id="h-TeacherReactivate" style="font-size:22px;line-height:32px">계정 재활성화</h1><p style="font-weight:700;color:#1768c2">윤지호 · elateacher04</p></div>
 <p>기존 아이디로 다시 로그인할 수 있습니다.<br/>담당 학생은 새로 배정해야 합니다.</p>
 <div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">재활성화</button></div>
+</div>
+</dialog>
+<dialog id="p-TeacherDelete" aria-labelledby="h-TeacherDelete">
+<div style="width:460px;min-height:340px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 id="h-TeacherDelete" style="font-size:22px;line-height:32px">계정 삭제</h1><p style="font-weight:700;color:#1768c2">윤지호 · elateacher04</p></div>
+<p>이름, 연락처 등 개인정보가 삭제되며 되돌릴 수 없습니다.</p><p>학생의 상담 기록과 피드백은 남고, 작성자는 "퇴사한 선생님"으로 표시됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">계정 삭제</button></div>
 </div>
 </dialog>
 <dialog id="p-ClassRegister" aria-labelledby="h-ClassRegister">
@@ -522,6 +530,8 @@ const mine=()=>S.role==='teacher'?[...ofT('박지은'),...S.stu.filter(free)]:S.
 /* 미결제 상태(1~19일)에는 이번 달만 결제 가능. 다음 달 결제는 매월 20일부터 */
 const late=()=>S.late!=='ok', cost=s=>38000+(!late()&&s.nw&&s.both?12000:0), sum=L=>L.reduce((a,s)=>a+cost(s),0);
 const pays=p=>S.stu.filter(s=>s.pay===p).sort((a,b)=>a.ord-b.ord);
+/* 이미 쓰는 아이디와 삭제한 선생님 아이디는 다시 쓸 수 없음 */
+const usedId=v=>[...S.teachers,...S.stu,...S.left].some(x=>x.id===v)||(S.gone||[]).includes(v);
 const teachers=()=>S.teachers.filter(t=>!t.off).map(t=>t.n);
 
 /* ---------- 공통 조각 ---------- */
@@ -610,7 +620,7 @@ R.Teacher=()=>{const e=sec('Teacher'),on=S.teachers.filter(t=>!t.off),t=on.find(
   $('.det',e).innerHTML=`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span><u></u>${S.mode==='class'?'':btn('+ 학생 배정','l')}${btn('선생님 정보 수정')}${btn('퇴사 처리')}</div><hr><h3>담당 학생 <small>${L.length}명${S.mode==='class'?' · '+(S.classes.filter(c=>c.t===t.n).map(c=>esc(c.n)).join(', ')||'담당 반 없음'):''}</small></h3><div class="scroll"><div class="g3">${L.map(s=>`<div class="cd"><b>${esc(s.n)}</b><br><span>${s.id}</span></div>`).join('')||'<p class="none">담당 학생이 없습니다.</p>'}</div></div>`};
 R.TeacherLeft=()=>{const e=sec('TeacherLeft'),L=S.teachers.filter(t=>t.off),t=L.find(x=>x.n===S.tl)||L[0];S.tl=t?.n;
   $('.list',e).innerHTML=`<h3>선생님 <small>${L.length}명</small></h3>`+tfind()+sel('tf',['재직 중','퇴사'],'퇴사','100%','재직 상태')+`<div class="scroll">${t?tlist(L,t.n):'<p class="none">퇴사한 선생님이 없습니다.</p>'}</div>`;
-  $('.det',e).innerHTML=t?`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span>${st(2,'퇴사')}<u></u>${btn('계정 재활성화','l')}</div><hr>`+row('계정 상태','비활성화 (로그인할 수 없음)')+row('퇴사일',t.off)+row('담당 학생','0명'):''};
+  $('.det',e).innerHTML=t?`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span>${st(2,'퇴사')}<u></u>${btn('계정 삭제')}${btn('계정 재활성화','l')}</div><hr>`+row('계정 상태','비활성화 (로그인할 수 없음)')+row('퇴사일',t.off)+row('담당 학생','0명'):''};
 let pickA=new Set(['김지민','이도현']),pickN=new Set(['김민준','오지훈']);
 const chips=(L,P,k)=>`<div class="g4">${L.map(s=>`<label class="chip${P.has(s.n)?' on':''}"><input type="checkbox" data-k="${k}" value="${esc(s.n)}"${P.has(s.n)?' checked':''}><span><b>${esc(s.n)}</b><br><small>${s.id}</small></span></label>`).join('')}</div>`;
 R.ClassManage=()=>{const e=sec('ClassManage'),c=S.classes.find(x=>x.n===S.cls)||S.classes[0];S.cls=c.n;const L=inCls(c.n),N=S.stu.filter(s=>!s.cls);
@@ -721,7 +731,7 @@ const DO={
   '리스닝 기록 보기':()=>pop('ListeningRecord',{sub:S.cur}),
   '콘텐츠 변경':change,'변경 히스토리':()=>pop('ChangeHistory',{sub:S.cur,body:table([['적용일',18],['변경 전',27],['변경 후',27],['변경 사유',28]],cur().hist,'변경 내역이 없습니다.')}),
   'Pass 관리':()=>reset('PassManage'),'학습 결과 초기화':()=>reset('ResultResetLesson'),
-  '상담 등록하기':()=>{$('#p-ConsultRegister textarea').value='';pop('ConsultRegister',{sub:S.cur})},
+  '상담 등록하기':()=>{fill($('#p-ConsultRegister'),'상담자',teachers(),teachers().includes('박지은')?'박지은':'');$('#p-ConsultRegister textarea').value='';pop('ConsultRegister',{sub:S.cur})},
   '상세 보기':()=>{const s=cur(),r=payRows(s);pop('PayDetail',{sub:`${s.n} · ${s.pay}`,body:(s.pay==='학부모 결제'?line('링크 발송일','2026. 11. 24'):'')+line('결제일','2026. 11. 25')+table([['기준 월',30],['항목',40],['금액',30]],r.map(x=>[x[0],x[2],won(x[1])]))+tot('총 결제 금액',won(r.reduce((a,x)=>a+x[1],0)))})},
   '저장':()=>{const s=cur(),v=F(sec(here),'학생 결제 방식').value,p=v.startsWith('학원')?'원장 일괄결제':v;if(p!==s.pay){s.pay=p;s.ord=99;s.on=false}draw();toast('결제 방식을 저장했습니다.')},
   '재등록':()=>{const x=S.left.find(l=>l.n===S.lcur)||S.left[0];pop('StudentRejoin',{sub:`${x.n} · ${x.id}`,x})},
@@ -729,6 +739,7 @@ const DO={
   '+ 학생 배정':assign,
   '선생님 정보 수정':()=>{const t=S.teachers.find(x=>x.n===S.tch),d=$('#p-TeacherEdit');F(d,'이름').value=t.n;$('.sid',d).textContent=t.id;pop('TeacherEdit')},
   '퇴사 처리':()=>{const d=$('#p-TeacherLeave');$('.cnt',d).textContent=ofT(S.tch).length+'명';fill(d,'인계할 선생님',[...teachers().filter(t=>t!==S.tch),'미배정으로 두기']);pop('TeacherLeave',{sub:S.tch+' 선생님'})},
+  '계정 삭제':()=>{const t=S.teachers.find(x=>x.n===S.tl);pop('TeacherDelete',{sub:`${t.n} · ${t.id}`})},
   '계정 재활성화':()=>{const t=S.teachers.find(x=>x.n===S.tl);pop('TeacherReactivate',{sub:`${t.n} · ${t.id}`})},
   '반 등록':()=>{const d=$('#p-ClassRegister');F(d,'반 이름').value='';fill(d,'담당 선생님',['선택',...teachers()]);pop('ClassRegister')},
   '반 정보 수정':()=>{const c=S.classes.find(x=>x.n===S.cls),d=$('#p-ClassEdit');F(d,'반 이름').value=c.n;fill(d,'담당 선생님',teachers(),c.t);fill(d,'학습 콘텐츠',[...RS,...ZL],c.c);pop('ClassEdit')},
@@ -780,10 +791,12 @@ const OK={
   ResultResetLesson:()=>{cur().reset--;say('학습 결과를 초기화했습니다.')},ResultReset:()=>{cur().reset--;say('학습 결과를 초기화했습니다.')},
   PlacementSend:()=>say('레벨 테스트를 보냈습니다.'),PlacementReset:()=>{cur().pl='';say('테스트를 초기화했습니다.')},
   ConsultRegister:()=>{const d=$('#p-ConsultRegister'),t=$('textarea',d);if(!need(d,[F(d,'구분'),t]))return;cur().cons.unshift([F(d,'상담일자').value.replace(/\./g,'. '),F(d,'구분').value,t.value,F(d,'상담자').value]);say('상담 내용을 등록했습니다.')},
-  TeacherRegister:()=>{const d=$('#p-TeacherRegister');if(!need(d,[F(d,'이름'),F(d,'연락처'),F(d,'아이디'),F(d,'비밀번호')]))return;const n=F(d,'이름').value.trim();S.teachers.push({n,id:F(d,'아이디').value.trim()});S.tch=n;say('선생님을 등록했습니다.')},
+  TeacherRegister:()=>{const d=$('#p-TeacherRegister');if(!need(d,[F(d,'이름'),F(d,'연락처'),F(d,'아이디'),F(d,'비밀번호')]))return;if(usedId(F(d,'아이디').value.trim()))return toast('사용할 수 없는 아이디입니다.');const n=F(d,'이름').value.trim();S.teachers.push({n,id:F(d,'아이디').value.trim()});S.tch=n;say('선생님을 등록했습니다.')},
   TeacherEdit:()=>{const d=$('#p-TeacherEdit'),t=S.teachers.find(x=>x.n===S.tch),n=F(d,'이름').value.trim();if(!need(d,[F(d,'이름')]))return;S.classes.forEach(c=>{if(c.t===t.n)c.t=n});S.stu.forEach(s=>{if(s.t===t.n)s.t=n});t.n=S.tch=n;say('선생님 정보를 저장했습니다.')},
   TeacherAssign:()=>{ctx.L[0].forEach(n=>stu(n).t='');ctx.L[1].forEach(n=>stu(n).t=ctx.T);say('담당 학생을 저장했습니다.')},
   TeacherLeave:()=>{const v=F($('#p-TeacherLeave'),'인계할 선생님').value,to=v==='미배정으로 두기'?'':v,o=S.tch;S.classes.forEach(c=>{if(c.t===o)c.t=to||'미배정'});S.stu.forEach(s=>{if(s.t===o)s.t=to});S.teachers.find(t=>t.n===o).off=today;S.tl=o;close();go('TeacherLeft');toast('퇴사 처리했습니다.')},
+  /* 개인정보만 삭제. 상담 기록은 남기고 작성자 이름만 바꿈. 아이디는 재사용을 막기 위해 보관 */
+  TeacherDelete:()=>{const t=S.teachers.find(x=>x.n===S.tl);(S.gone??=[]).push(t.id);S.teachers=S.teachers.filter(x=>x!==t);S.stu.concat(S.left.map(l=>l.s).filter(Boolean)).forEach(s=>s.cons.forEach(r=>{if(r[3]===t.n)r[3]='퇴사한 선생님'}));S.tl='';say('계정을 삭제했습니다.')},
   TeacherReactivate:()=>{const t=S.teachers.find(x=>x.n===S.tl);t.off='';S.tch=t.n;close();go('Teacher');toast('계정을 다시 활성화했습니다.')},
   ClassRegister:()=>{const d=$('#p-ClassRegister');if(!need(d,[F(d,'반 이름'),F(d,'담당 선생님')]))return;const n=F(d,'반 이름').value.trim();if(S.classes.some(c=>c.n===n))return toast('이미 있는 반 이름입니다.');S.classes.push({n,t:F(d,'담당 선생님').value,c:F(d,'학습 교재').value});S.cls=n;say('반을 등록했습니다.')},
   ClassEdit:()=>{const d=$('#p-ClassEdit'),c=S.classes.find(x=>x.n===S.cls),n=F(d,'반 이름').value.trim();if(!need(d,[F(d,'반 이름')]))return;S.stu.forEach(s=>{if(s.cls===c.n)s.cls=n});Object.assign(c,{n,t:F(d,'담당 선생님').value,c:F(d,'학습 콘텐츠').value});S.cls=n;say('반 정보를 저장했습니다.')},
@@ -820,7 +833,7 @@ document.addEventListener('click',e=>{
     if(id==='TeacherAssign'&&/배정 →|← 해제/.test(t)){const i=t==='배정 →'?0:1,P=$$(`input[data-i="${i}"][value]:checked`,d).map(x=>x.value).filter(n=>n!=='on');ctx.L[i]=ctx.L[i].filter(n=>!P.includes(n));ctx.L[1-i].push(...P);return assignDraw()}
     if(t==='취소'||t==='닫기'||t==='나중에')return close();
     if(b===d.firstElementChild.lastElementChild.lastElementChild)return OK[id]?.();
-    if(t==='중복체크')return toast($('[aria-label="아이디"]',d).value?'사용할 수 있는 아이디입니다. (예시)':'아이디를 입력해 주세요.');
+    if(t==='중복체크'){const v=$('[aria-label="아이디"]',d).value.trim();return toast(!v?'아이디를 입력해 주세요.':usedId(v)?'사용할 수 없는 아이디입니다.':'사용할 수 있는 아이디입니다. (예시)')}
     return later()}
   if(b.dataset.tab)return go(TAB[b.dataset.tab]);
   if(b.classList.contains('un')){bst='미주문';return draw()}
