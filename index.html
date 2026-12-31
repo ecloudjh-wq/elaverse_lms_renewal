@@ -28,6 +28,10 @@ main>section{position:relative;height:800px;margin-top:-66px}
 .ttl{position:absolute;left:130px;right:20px;top:84px;display:flex;align-items:center;justify-content:space-between}.ttl h1{font-size:28px;line-height:40px}.ttl p{font-size:16px;line-height:26px}.right{display:flex;align-items:center;gap:14px;font-size:16px}.right .b{padding:0 24px}
 .card{position:absolute;left:130px;top:170px;width:1130px;height:604px;padding:20px 24px;border:1px solid #dde1e8;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:14px}
 .list{width:280px;gap:9px}.det{left:420px;width:840px;gap:12px}.in{display:flex;flex-direction:column;gap:inherit}.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+/* 처리할 일 */
+.todo{position:absolute;left:130px;top:170px;width:1130px;height:112px;padding:0 24px;border:1px solid #dde1e8;border-radius:16px;background:#fff;display:flex;align-items:center}.todo h2{width:120px;flex:none;font-size:20px}.todo p{color:#555;font-size:16px}
+.todo button{flex:1;max-width:190px;height:80px;padding:0 0 0 18px;border:0;border-left:1px solid #e1e5eb;background:none;color:#222;text-align:left;line-height:22px}.todo button:hover{background:#f3f6fa}.todo button *{display:block}.todo span{font-size:15px}.todo b{font-size:22px;line-height:30px;color:#1768c2}.todo small{font-size:13px;line-height:20px}
+.todo~.card{top:296px}main>section:has(.todo){height:926px}
 /* 버튼, 입력, 상태 */
 .b{height:38px;padding:0 16px;border:1px solid #aab2c0;border-radius:6px;background:#fff;color:#333;font-size:15px;white-space:nowrap}.b:hover{background:#f3f6fa}.b.p{border-color:#3893ff;background:#3893ff;color:#fff;font-weight:700}.b.p:hover{background:#2380ee}.b.l{border-color:#3893ff;color:#1768c2;font-weight:700}.b.g{height:48px;font-size:17px;font-weight:700}.b.c{border-color:#f1f3f7;background:#f1f3f7;color:#444}.b:disabled{border-color:#dfe3ea;background:#f1f3f6;color:#6b7280}
 .f{height:38px;padding:0 12px;border:1px solid #c3cad6;border-radius:6px;background:#fff;color:#111;font-size:15px}input.f{min-width:0}.bad{outline:2px solid #d92d2d;outline-offset:1px;border-radius:6px}
@@ -72,7 +76,7 @@ dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;borde
 <main>
 <!-- 운영 게시판 -->
 <section id="s-AcademyBoard" hidden>
-<div class="ttl"><div><h1>학원 운영</h1><p>학원 정보와 운영에 필요한 공지사항 및 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="card" style="left:130px;width:1130px;gap:14px">
+<div class="ttl"><div><h1>학원 운영</h1><p>학원 정보와 운영에 필요한 공지사항 및 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="todo"></div><div class="card" style="left:130px;width:1130px;gap:14px">
 <div class="tabs"><button class="on">운영 게시판</button><button>학원 정보</button></div><div style="display: flex; gap: 20px; flex: 1"><div style="width: 180px; margin-top: 50px; display: flex; flex-direction: column; gap: 7px"><button class="it one" style="height:44px">공지사항</button><button class="it one" style="height:44px">교육자료</button><button class="it one" style="height:44px">규정</button><button class="it one" style="height:44px">마케팅홍보 자료</button><button class="it one" style="height:44px">상담/운영</button><button class="it one on" style="height:44px">커뮤니티</button></div><div style="flex: 1; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: flex-end"><input aria-label="제목 검색" class="f" placeholder="제목 검색" style="width: 240px" type="text"/></div><table class="t" style="width: 100%"><thead><tr><th scope="col" style="width: 10%">번호</th><th scope="col" style="width: 52%">제목</th><th scope="col" style="width: 16%">조회수</th><th scope="col" style="width: 22%">작성일</th></tr></thead>
 <tbody>
 <tr><th scope="row">공지</th><td><div style="text-align: left">[자료] 2027년 1월 달력 배경화면</div></td><td>11</td><td>2026.12.22</td></tr>
@@ -87,7 +91,7 @@ dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;borde
 </section>
 <!-- 학원 정보 -->
 <section id="s-AcademyInfo" hidden>
-<div class="ttl"><div><h1>학원 운영</h1><p>학원 정보와 운영에 필요한 공지사항 및 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="card" style="left:130px;width:1130px;gap:14px">
+<div class="ttl"><div><h1>학원 운영</h1><p>학원 정보와 운영에 필요한 공지사항 및 자료를 확인할 수 있습니다.</p></div><div class="right"></div></div><div class="todo"></div><div class="card" style="left:130px;width:1130px;gap:14px">
 <div class="tabs"><button>운영 게시판</button><button class="on">학원 정보</button></div><div style="display: flex; align-items: center; gap: 16px; margin-top: 8px"><h2 style="font-size: 19px">학원 기본 정보</h2><button class="b l">정보 수정</button></div>
 <div class="info"><b>엘리아 영어학원</b><span><b>대표 전화</b>  02-1234-5678</span><span><b>주소</b>  서울시 강남구 논현로 12</span><span><b>배송 주소</b>  학원 주소와 같음</span></div>
 <h2 style="font-size: 19px; margin-top: 14px">학생 관리 방식</h2><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 760px; font-size: 16px; line-height: 24px"><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #3893ff; border-radius: 8px"><input checked="" name="m" style="margin-top: 3px" type="radio"/><span><b>반 관리</b><br/><span style="font-size: 14px; color: #444">반을 만들고 학생을 배정해 관리합니다.</span></span></label><label style="display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #d5dae3; border-radius: 8px"><input name="m" style="margin-top: 3px" type="radio"/><span><b>개별 관리</b><br/><span style="font-size: 14px; color: #444">반 배정 없이 학생별로 관리합니다.</span></span></label></div><h2 style="font-size: 19px; margin-top: 14px">기본 결제 방식</h2><div style="display: flex; gap: 36px; font-size: 16px"><label><input checked="" name="p" type="radio"/> 원장 일괄결제</label><label><input name="p" type="radio"/> 학부모 결제</label></div>
@@ -557,9 +561,9 @@ const heads=(id,h,p)=>{const s=sec(id);$('h1',s).textContent=h;$('p',s).textCont
 const TAB={'요약':'StudentSummary','학습관리':'StudentStudy','결제내역':'StudentPayment','Placement':'StudentPlacement','상담 기록':'StudentConsult'};
 const student=(id,tab,inner,h=604)=>{
   const s=cur(),t=S.role==='teacher',e=sec(id),L=mine();
-  const filt=t?['담당 학생 전체']:['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','퇴원 학생'];
+  const filt=t?['담당 학생 전체']:['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','보호자 미동의','퇴원 학생'];
   if(!filt.includes(S.filt))S.filt=filt[0];
-  const list=L.filter(x=>S.filt===filt[0]||(S.filt==='미배정 학생'?!(S.mode==='class'?x.cls:x.t):x.cls===S.filt));
+  const list=L.filter(x=>S.filt===filt[0]||(S.filt==='보호자 미동의'?!x.agree:S.filt==='미배정 학생'?!(S.mode==='class'?x.cls:x.t):x.cls===S.filt));
   const q=S.q||'';
   $('.list',e).innerHTML=`<input class="f" data-k="q" type="search" aria-label="학생명 및 ID 검색" placeholder="학생명 및 ID 검색" value="${esc(q)}">${sel('filt',filt,S.filt,'100%','학생 필터')}<div class="scroll">${items(list.filter(x=>(x.n+x.id).includes(q)).map(x=>[x.n,x.id]),s.n)}</div>`;
   $('.right',e).innerHTML=`<span>${t?'담당':'전체'} 학생 ${L.length}명</span>${btn('학생 등록','g p')}`;
@@ -592,16 +596,17 @@ R.StudentPayment=()=>{const s=cur(),ok=done(s);student('StudentPayment','결제�
 R.StudentPlacement=()=>{const s=cur();student('StudentPlacement','Placement',`<h3>Placement Test</h3><div class="bar bx"><b>응시 상태</b>${s.pl?st(1,'완료'):st(2,'미응시')}<b style="margin-left:60px">응시일</b><span>${s.pl||'-'}</span><u></u>${s.pl?btn('Report','l')+btn('테스트 초기화'):btn('응시하기','l')}</div>`)};
 R.StudentConsult=()=>{const s=cur();student('StudentConsult','상담 기록',`<div class="bar"><h3>상담 기록 <small>${s.cons.length}건</small></h3><u></u>${btn('상담 등록하기','l')}</div>`+table([['상담일자',18],['구분',16],['상담내역',48],['상담자',18]],s.cons.map(r=>[r[0],r[1],`<div style="text-align:left">${esc(r[2])}</div>`,r[3]]),'등록된 상담 기록이 없습니다.'))};
 R.StudentLeft=()=>{const e=sec('StudentLeft'),x=S.left.find(l=>l.n===S.lcur)||S.left[0];
-  $('.list',e).innerHTML=sel('filt',['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','퇴원 학생'],'퇴원 학생','100%','학생 필터')+`<div class="scroll">${items(S.left.map(l=>[l.n,l.id]),x?.n)}</div>`;
+  $('.list',e).innerHTML=sel('filt',['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','보호자 미동의','퇴원 학생'],'퇴원 학생','100%','학생 필터')+`<div class="scroll">${items(S.left.map(l=>[l.n,l.id]),x?.n)}</div>`;
   $('.right',e).innerHTML=`<span>퇴원 학생 ${S.left.length}명</span>`;
   $('.det',e).innerHTML=x?`<div class="hd"><h2>${esc(x.n)}</h2><span>${x.id}</span>${st(2,'퇴원')}<u></u>${btn('재등록','p')}</div>`+row('퇴원일',x.off)+row('이용 상태','학습 잠금')+row('마지막 학습',`<b>${x.con}</b><br>${x.prog}`)+row('다시 등록하면','다음 달 주문부터 이용 재개<br><small>다음 달 1일까지 학습 잠금 유지</small>'):'<p class="none">퇴원한 학생이 없습니다.</p>'};
 
 /* 선생님, 반 */
+const tfind=()=>`<input class="f" data-k="q" type="search" aria-label="선생님 이름 및 ID 검색" placeholder="선생님 이름 및 ID 검색" value="${esc(S.tq||'')}">`, tlist=(L,on)=>{const F=L.filter(x=>(x.n+x.id).includes(S.tq||''));return F.length?items(F.map(x=>[x.n,x.id]),on):'<p class="none">해당하는 선생님이 없습니다.</p>'};
 R.Teacher=()=>{const e=sec('Teacher'),on=S.teachers.filter(t=>!t.off),t=on.find(x=>x.n===S.tch)||on[0];S.tch=t.n;const L=ofT(t.n);
-  $('.list',e).innerHTML=sel('tf',['재직 중','퇴사'],'재직 중','100%','재직 상태')+`<div class="scroll">${items(on.map(x=>[x.n,x.id]),t.n)}</div>`;
+  $('.list',e).innerHTML=`<h3>선생님 <small>${on.length}명</small></h3>`+tfind()+sel('tf',['재직 중','퇴사'],'재직 중','100%','재직 상태')+`<div class="scroll">${tlist(on,t.n)}</div>`;
   $('.det',e).innerHTML=`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span><u></u>${S.mode==='class'?'':btn('+ 학생 배정','l')}${btn('선생님 정보 수정')}${btn('퇴사 처리')}</div><hr><h3>담당 학생 <small>${L.length}명${S.mode==='class'?' · '+(S.classes.filter(c=>c.t===t.n).map(c=>esc(c.n)).join(', ')||'담당 반 없음'):''}</small></h3><div class="scroll"><div class="g3">${L.map(s=>`<div class="cd"><b>${esc(s.n)}</b><br><span>${s.id}</span></div>`).join('')||'<p class="none">담당 학생이 없습니다.</p>'}</div></div>`};
 R.TeacherLeft=()=>{const e=sec('TeacherLeft'),L=S.teachers.filter(t=>t.off),t=L.find(x=>x.n===S.tl)||L[0];S.tl=t?.n;
-  $('.list',e).innerHTML=sel('tf',['재직 중','퇴사'],'퇴사','100%','재직 상태')+`<div class="scroll">${t?items(L.map(x=>[x.n,x.id]),t.n):'<p class="none">퇴사한 선생님이 없습니다.</p>'}</div>`;
+  $('.list',e).innerHTML=`<h3>선생님 <small>${L.length}명</small></h3>`+tfind()+sel('tf',['재직 중','퇴사'],'퇴사','100%','재직 상태')+`<div class="scroll">${t?tlist(L,t.n):'<p class="none">퇴사한 선생님이 없습니다.</p>'}</div>`;
   $('.det',e).innerHTML=t?`<div class="hd"><h2>${esc(t.n)}</h2><span>${esc(t.id)}</span>${st(2,'퇴사')}<u></u>${btn('계정 재활성화','l')}</div><hr>`+row('계정 상태','비활성화 (로그인할 수 없음)')+row('퇴사일',t.off)+row('담당 학생','0명'):''};
 let pickA=new Set(['김지민','이도현']),pickN=new Set(['김민준','오지훈']);
 const chips=(L,P,k)=>`<div class="g4">${L.map(s=>`<label class="chip${P.has(s.n)?' on':''}"><input type="checkbox" data-k="${k}" value="${esc(s.n)}"${P.has(s.n)?' checked':''}><span><b>${esc(s.n)}</b><br><small>${s.id}</small></span></label>`).join('')}</div>`;
@@ -616,9 +621,19 @@ R.ClassManage=()=>{const e=sec('ClassManage'),c=S.classes.find(x=>x.n===S.cls)||
 <button class="b g p" style="align-self:flex-end;width:200px"${n?'':' disabled'}>${n}명 배정하기</button>`};
 
 /* 학원 운영, 콘텐츠 */
+/* 처리할 일: 0명인 항목은 숨기고, 누르면 해당 학생만 걸러서 보여줌 */
+const TODO=()=>{const P=pays('학부모 결제'),lock=S.late==='lock'?'학습 잠금 중':'1월 5일부터 학습 잠금';return [
+  ['원장 결제 필요',pays('원장 일괄결제').filter(s=>!s.paid).length,lock,()=>go('OrderOwner')],
+  ['결제 링크 미발송',P.filter(s=>s.st==='미발송').length,lock,()=>{ost='미발송';go('OrderParent')}],
+  ['학부모 결제 대기',P.filter(s=>s.st==='결제 대기'||s.st==='재발송됨').length,lock,()=>{ost='결제 대기·재발송됨';go('OrderParent')}],
+  ['보호자 미동의',S.stu.filter(s=>!s.agree).length,'학생 로그인 불가',()=>{S.filt='보호자 미동의';S.cur=S.stu.find(s=>!s.agree).n;go('StudentSummary')}],
+  ...(S.plan===2?[['교재 미주문',bookList().filter(s=>s.book==='미주문').length,'교재 배송 안 됨',()=>{bst='미주문';go('Book')}]]:[]),
+  ['미배정 학생',S.stu.filter(s=>!(S.mode==='class'?s.cls:s.t)).length,S.mode==='class'?'소속 반 없음':'담당 선생님 없음',()=>go(S.mode==='class'?'ClassManage':'Teacher')]
+].filter(x=>x[1])};
+const todo=id=>{const L=TODO();$('.todo',sec(id)).innerHTML=`<h2>처리할 일</h2>${L.length?L.map((x,i)=>`<button data-todo="${i}"><span>${x[0]}</span><b>${x[1]}명</b><small>${x[2]}</small></button>`).join(''):'<p>처리할 일이 없습니다.</p>'}`};
 let board=null,cat='커뮤니티',mode=null;
-R.AcademyBoard=()=>{const e=sec('AcademyBoard'),b=$('tbody',e);board??=b.innerHTML;b.innerHTML=cat==='커뮤니티'?board:`<tr><td colspan="4" class="none">시안에는 커뮤니티 예시 글만 있습니다.</td></tr>`};
-R.AcademyInfo=()=>{const e=sec('AcademyInfo'),a=S.acad;$('.info',e).innerHTML=`<b>${esc(a.n)}</b><span><b>대표 전화</b> ${esc(a.tel)}</span><span><b>주소</b> ${esc((a.addr+' '+a.sub).trim())}</span><span><b>배송 주소</b> 학원 주소와 같음</span>`;
+R.AcademyBoard=()=>{todo('AcademyBoard');const e=sec('AcademyBoard'),b=$('tbody',e);board??=b.innerHTML;b.innerHTML=cat==='커뮤니티'?board:`<tr><td colspan="4" class="none">시안에는 커뮤니티 예시 글만 있습니다.</td></tr>`};
+R.AcademyInfo=()=>{todo('AcademyInfo');const e=sec('AcademyInfo'),a=S.acad;$('.info',e).innerHTML=`<b>${esc(a.n)}</b><span><b>대표 전화</b> ${esc(a.tel)}</span><span><b>주소</b> ${esc((a.addr+' '+a.sub).trim())}</span><span><b>배송 주소</b> 학원 주소와 같음</span>`;
   $$('input[name=m]',e).forEach((r,i)=>{r.checked=(S.mode==='class')===(i===0);r.closest('label').style.borderColor=r.checked?'#3893ff':'#d5dae3'})};
 let course='Step 1 Starter',cbook=RS[0];
 R.Content=()=>{const e=sec('Content'),[a,b,c]=$$('.card',e),has=course==='Step 1 Starter'||course==='전체 과정';
@@ -634,14 +649,14 @@ let oq='',ost='전체 상태',bst='전체 상태';
 const order=par=>{const p2=S.plan===2,id=par?'OrderParent':'OrderOwner',e=sec(id),L=pays(par?'학부모 결제':'원장 일괄결제');
   $('.ttl p',e).textContent=p2?'학생별 이용 기간과 콘텐츠를 선택하고 결제할 수 있습니다.':'학생별 이용 기간과 교재를 선택하고 한 번에 결제할 수 있습니다.';
   const open=s=>par?s.st==='미발송':!s.paid,O=L.filter(open),C=O.filter(s=>s.on),cn=p2?'결제 콘텐츠':'학습 콘텐츠·교재';
-  const V=L.filter(s=>s.n.includes(oq)&&(!par||ost==='전체 상태'||s.st===ost));
+  const V=L.filter(s=>s.n.includes(oq)&&(!par||ost==='전체 상태'||(ost==='결제 대기·재발송됨'?['결제 대기','재발송됨'].includes(s.st):s.st===ost)));
   const con=s=>open(s)?`<select class="f" data-k="con" aria-label="${esc(s.n)} ${cn}" style="width:${par?160:210}px">${opts(BOOKS,s.con)}</select>`:s.con;
   const rows=V.map(s=>{const d=!open(s);return key(s.n,par?[chk(s,'on',s.on&&!d,d),nw(s),s.tel,per(s,d),con(s),...(p2?[]:[chk(s,'recv',s.recv,d)]),won(cost(s)),st({'미발송':2,'결제 완료':1}[s.st]??0,s.st),s.st==='결제 대기'||s.st==='재발송됨'?`<div class="two">${btn('재발송','l')}${btn('발송 취소')}</div>`:'']
     :[chk(s,'on',s.on&&!d,d),nw(s),per(s,d),con(s),...(p2?[]:[chk(s,'recv',s.recv,d)]),d?won(cost(s))+' '+st(1,'결제 완료'):won(cost(s))])});
   const cols=par?(p2?[['',4],['학생명',13],['보호자 연락처',14],['이용기간',16],[cn,18],['결제 금액',10],['발송 상태',10],['',15]]:[['',4],['학생명',12],['보호자 연락처',13],['이용기간',15],[cn,16],['교재 받기',7],['결제 금액',9],['발송 상태',9],['',15]]):(p2?[['',6],['학생명',22],['이용기간',22],[cn,30],['결제 금액',20]]:[['',5],['학생명',19],['이용기간',19],[cn,27],['교재 받기',12],['결제 금액',18]]);
   const y=$('.scroll',e)?.scrollTop||0;
   $('.card',e).innerHTML=`<div class="tabs big"><button class="${par?'':'on'}" data-go="OrderOwner">원장 일괄결제 ${pays('원장 일괄결제').length}명</button><button class="${par?'on':''}" data-go="OrderParent">학부모 결제 ${pays('학부모 결제').length}명</button></div>
-<div class="bar"><label><input type="checkbox" data-k="all"${O.length&&C.length===O.length?' checked':''}${O.length?'':' disabled'}> <b>전체 선택 (${O.length}명)</b></label>${btn(p2?'콘텐츠 일괄 변경':'교재 일괄 변경','',C.length?'':'disabled')}${par?sel('ost',['전체 상태','미발송','결제 대기','재발송됨','결제 완료'],ost,'150px','발송 상태'):''}<u></u><input class="f" type="search" data-k="oq" aria-label="학생명 검색" placeholder="학생명 검색" value="${esc(oq)}" style="width:230px"></div>
+<div class="bar"><label><input type="checkbox" data-k="all"${O.length&&C.length===O.length?' checked':''}${O.length?'':' disabled'}> <b>전체 선택 (${O.length}명)</b></label>${btn(p2?'콘텐츠 일괄 변경':'교재 일괄 변경','',C.length?'':'disabled')}${par?sel('ost',['전체 상태','미발송','결제 대기·재발송됨','결제 대기','재발송됨','결제 완료'],ost,'180px','발송 상태'):''}<u></u><input class="f" type="search" data-k="oq" aria-label="학생명 검색" placeholder="학생명 검색" value="${esc(oq)}" style="width:230px"></div>
 <div class="scroll">${table(cols,rows,'해당하는 학생이 없습니다.')}</div>
 <div class="ft"><span>선택 학생 ${C.length}명</span>${p2?'':`<span>교재 ${C.filter(s=>s.recv).length}권</span>`}<b>${par?'결제 요청 금액':'결제 예정 금액'} <em>${won(sum(C))}</em></b><u></u>${btn(par?'결제 링크 일괄 발송':p2?'결제 확인 및 일괄 결제':'주문 확인 및 일괄 결제','g p',`style="width:250px"${C.length?'':' disabled'}`)}</div>`;
   $('.scroll',e).scrollTop=y;return C};
@@ -791,8 +806,9 @@ document.addEventListener('click',e=>{
     if(k==='plan')return go(S.role==='teacher'?here:here==='OrderParent'?here:'OrderOwner');
     if(k==='late'&&v!=='ok'&&S.role==='owner')return go('StudentSummary');
     if(S.mode!=='class'&&here==='ClassManage')return go('StudentSummary');return draw()}
-  if(b.id==='again'){S=init();pickA=new Set(['김지민','이도현']);pickN=new Set(['김민준','오지훈']);oq='';ost=bst='전체 상태';openRow=-1;dq='';dst='전체 배송 상태';F(sec('Delivery'),'배송 상태').value=dst;F(sec('Delivery'),'학생명 또는 교재명 검색').value='';go('OrderOwner');return toast('처음 상태로 되돌렸습니다.')}
-  if(b.dataset.go)return oq='',openRow=-1,go(b.dataset.go);
+  if(b.id==='again'){S=init();pickA=new Set(['김지민','이도현']);pickN=new Set(['김민준','오지훈']);oq='';ost=bst='전체 상태';openRow=-1;dq='';cat='커뮤니티';dst='전체 배송 상태';F(sec('Delivery'),'배송 상태').value=dst;F(sec('Delivery'),'학생명 또는 교재명 검색').value='';go('AcademyBoard');return toast('처음 상태로 되돌렸습니다.')}
+  if(b.dataset.todo)return oq='',S.q='',S.tq='',TODO()[b.dataset.todo][3]();
+  if(b.dataset.go)return ost=bst='전체 상태',oq='',openRow=-1,go(b.dataset.go);
   if(b.getAttribute('role')==='switch'){const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);return toast(on?'학생에게 Report를 공개합니다.':'Report 공개를 껐습니다.')}
   if(d){const id=d.id.slice(2),pk=b.closest('.pick,.opt');
     if(pk){$$('button',pk).forEach(x=>x.classList.toggle(pk.classList.contains('pick')?'l':'on',x===b));if(pk.classList.contains('days')||!pk.closest('#p-ListeningRecord'))return;const n=t.replace('레벨 ','');$('.lvt',d).textContent=n==='3'?'레벨 3 · 완료한 Day 3개':`레벨 ${n} · 예시 없음`;$('table',d).style.visibility=n==='3'?'':'hidden';return}
@@ -837,7 +853,7 @@ document.addEventListener('input',e=>{const x=e.target,k=x.dataset.k;
   if(x.getAttribute('aria-label')==='학생명 또는 교재명 검색'){dq=x.value.trim();openRow=-1;return draw()}
   if((k!=='q'&&k!=='oq')||e.isComposing)return;find(x)});
 document.addEventListener('compositionend',e=>{if(/^o?q$/.test(e.target.dataset.k||''))find(e.target)});
-const find=x=>{const k=x.dataset.k,p=x.selectionStart;k==='q'?S.q=x.value:oq=x.value;draw();const n=$(`[data-k="${k}"]`,sec(here));n.focus();n.setSelectionRange(p,p)};
+const find=x=>{const k=x.dataset.k,p=x.selectionStart;k!=='q'?oq=x.value:here.startsWith('Teacher')?S.tq=x.value:S.q=x.value;draw();const n=$(`[data-k="${k}"]`,sec(here));n.focus();n.setSelectionRange(p,p)};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 
 /* ---------- 시작 ---------- */
@@ -847,7 +863,7 @@ fill(sec('Delivery'),'배송 상태',['전체 배송 상태','배송 준비 중'
  const g=['초등 1학년','초등 2학년','초등 3학년','초등 4학년','초등 5학년','초등 6학년','중등 1학년','중등 2학년','중등 3학년'];fill(d,'학년',['선택',...g]);fill($('#p-StudentEdit'),'학년',g,'초등 3학년');
  fill($('#p-ConsultRegister'),'구분',['선택','신규','학습']);fill($('#p-ConsultRegister'),'상담자',teachers(),'박지은');fill($('#p-ClassRegister'),'학습 교재',RS)}
 const fit=()=>{const w=(document.documentElement.clientWidth-40)/1280,h=(innerHeight-$('.demo').offsetHeight-44)/800;document.documentElement.style.setProperty('--z',Math.min(w,Math.max(1,Math.min(h,1.35))))};addEventListener('resize',fit);fit();
-const start=d=>{if(d?.S)S=d.S;const h=(d?.here||location.hash.slice(1));go(sec(h)?h:'OrderOwner')};
+const start=d=>{if(d?.S)S=d.S;const h=(d?.here||location.hash.slice(1));go(sec(h)?h:'AcademyBoard')};
 window.claude?.hot?.snapshot(()=>({S,here}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==here&&sec(h))go(h)});
