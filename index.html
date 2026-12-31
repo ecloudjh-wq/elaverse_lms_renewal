@@ -395,7 +395,7 @@ dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;borde
 <dialog id="p-StudentRejoin" aria-labelledby="h-StudentRejoin">
 <div style="width:460px;min-height:300px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
 <div><h1 id="h-StudentRejoin" style="font-size:22px;line-height:32px">재등록</h1><p style="font-weight:700;color:#1768c2">강민서 · elastudent20</p></div>
-<p>다음 달 주문부터 다시 이용할 수 있습니다.<br/>다음 달 1일까지는 학습이 잠겨 있습니다.</p>
+<p>다음 달 주문부터 다시 이용할 수 있습니다.</p>
 <div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px">취소</button><button class="b g p" style="flex: 1">재등록</button></div>
 </div>
 </dialog>
@@ -587,7 +587,7 @@ const student=(id,tab,inner,h=604)=>{
   $('.right',e).innerHTML=`<span>${t?`담당 학생 ${ofT('박지은').length}명 · 미배정 ${L.filter(free).length}명`:`전체 학생 ${L.length}명`}</span>${btn('학생 등록','g p')}`;
   $('.ttl p',e).textContent=t?'담당 학생과 미배정 학생의 기본 정보와 학습 현황을 관리할 수 있습니다.':'학생별 기본 정보, 학습 현황 및 결제 내역을 관리할 수 있습니다.';
   const tabs=Object.keys(TAB).filter(x=>!t||x!=='결제내역');
-  $('.hd',e).innerHTML=`<h2>${esc(s.n)}</h2><span>${s.id}</span>${t&&free(s)?st(2,'미배정'):''}${s.leave?st(2,'퇴원 예정'):''}${s.lock?st(2,'다음 달 1일까지 학습 잠금'):''}<u></u>${btn('학생 정보 수정')}${t?'':btn('퇴원 처리')}`;
+  $('.hd',e).innerHTML=`<h2>${esc(s.n)}</h2><span>${s.id}</span>${t&&free(s)?st(2,'미배정'):''}${s.leave?st(2,'퇴원 예정'):''}${s.lock?st(2,'학습 잠금'):''}<u></u>${btn('학생 정보 수정')}${t?'':btn('퇴원 처리')}`;
   $('.tabs',e).innerHTML=tabs.map(x=>`<button class="${x===tab?'on':''}" data-tab="${x}">${x}</button>`).join('');
   if(inner!=null)$('.in',e).innerHTML=inner;
   if(h){$('.det',e).style.height=h+'px';e.style.height=h+196+'px'}
@@ -597,7 +597,7 @@ const payline=(m,s,which,note,b)=>{const ok=which===0||(which===1&&done(s)),v=ok
   return `<div class="pl"><b>${m}</b>${v}<span>${ok?'':[note,s.pay].filter(Boolean).join(' · ')}</span><u></u>${ok?'':b}</div>`};
 R.StudentSummary=()=>{const s=cur(),t=S.role==='teacher',c=S.mode==='class';let p='';
   if(!t){const N={grace:'4일까지 이용 가능',lock:'학습 잠금'}[S.late];
-    p=`<div class="row pay"><b>결제 현황</b><i></i><div>${N?payline('1월 (이번 달)',s,1,N,linkBtn(s))+'<div class="pl"><b>2월 (다음 달)</b><span>1월 20일부터 결제 가능</span></div>':payline('12월 (이번 달)',s,s.nw&&!done(s)?1:0,'','')+payline('1월 (다음 달)',s,1,'',linkBtn(s))}</div></div>`}
+    p=`<div class="row pay"><b>결제 현황</b><i></i><div>${N?payline('1월 (이번 달)',s,1,N,linkBtn(s))+'<div class="pl"><b>2월 (다음 달)</b><span>1월 20일부터 결제 가능</span></div>':(s.lock?'':payline('12월 (이번 달)',s,s.nw&&!done(s)?1:0,'',''))+payline('1월 (다음 달)',s,1,'',linkBtn(s))}</div></div>`}
   student('StudentSummary','요약',(c&&!t?row('소속 반',s.cls||'미배정',btn('반 변경','l'))+row('담당 선생님',S.classes.find(x=>x.n===s.cls)?.t||'미배정'):'')+p+
     row('보호자 동의',s.agree?st(1,'동의 완료'):st(0,'미동의')+' <small>동의 전에는 로그인할 수 없음</small>',s.agree?'':btn('동의 링크 발송','l'))+
     row('학습 콘텐츠',`<b>${s.now}</b><br>${s.prog}`,btn('학습 관리','l'))+
@@ -608,15 +608,15 @@ const study=(id,h)=>{const s=cur();student(id,'학습관리',null,h);const e=sec
   $$('.b',e).find(b=>b.textContent==='학습 결과 초기화').disabled=!s.reset};
 R.StudentStudy=()=>S.cur==='최도윤'?go('StudentStudyZoom'):study('StudentStudy',884);
 R.StudentStudyZoom=()=>S.cur!=='최도윤'?go('StudentStudy'):study('StudentStudyZoom',834);
-const payRows=s=>s.nw?[]:[['2026. 12',38000,'콘텐츠 비용'],...(s.n==='김지민'?[['2026. 11',12000,'콘텐츠 비용(신규)']]:[])];
+const payRows=s=>s.nw?[]:s.n==='강민서'?[['2026. 11',38000,'콘텐츠 비용','2026. 10. 25']]:[['2026. 12',38000,'콘텐츠 비용'],...(s.n==='김지민'?[['2026. 11',12000,'콘텐츠 비용(신규)']]:[])];
 R.StudentPayment=()=>{const s=cur(),ok=done(s);student('StudentPayment','결제내역',`<div class="bar"><b>학생 결제 방식</b>${sel('pay',['학부모 결제','원장 일괄결제','학원 기본값 사용 (원장 일괄결제)'],s.pay,'290px','학생 결제 방식')}${btn('저장','p')}</div><h3>월별 결제 내역</h3>`+
-  table([['기준 월',16],['결제 방식',19],['결제 금액',17],['결제 상태',17],['결제일',17],['',14]],[['2027. 01',s.pay,won(cost(s)),ok?st(1,'결제 완료'):st(0,s.st!=='미발송'&&s.pay==='학부모 결제'?'결제 대기':'미결제'),ok?'2026. 12. 31':'-',''],...payRows(s).map(r=>[r[0],s.pay,won(r[1]),st(1,'결제 완료'),'2026. 11. 25',btn('상세 보기')])]))};
+  table([['기준 월',16],['결제 방식',19],['결제 금액',17],['결제 상태',17],['결제일',17],['',14]],[['2027. 01',s.pay,won(cost(s)),ok?st(1,'결제 완료'):st(0,s.st!=='미발송'&&s.pay==='학부모 결제'?'결제 대기':'미결제'),ok?'2026. 12. 31':'-',''],...payRows(s).map(r=>[r[0],s.pay,won(r[1]),st(1,'결제 완료'),r[3]||'2026. 11. 25',btn('상세 보기')])]))};
 R.StudentPlacement=()=>{const s=cur();student('StudentPlacement','Placement',`<h3>Placement Test</h3><div class="bar bx"><b>응시 상태</b>${s.pl?st(1,'완료'):st(2,'미응시')}<b style="margin-left:60px">응시일</b><span>${s.pl||'-'}</span><u></u>${s.pl?btn('Report','l')+btn('테스트 초기화'):btn('응시하기','l')}</div>`)};
 R.StudentConsult=()=>{const s=cur();student('StudentConsult','상담 기록',`<div class="bar"><h3>상담 기록 <small>${s.cons.length}건</small></h3><u></u>${btn('상담 등록하기','l')}</div>`+table([['상담일자',18],['구분',16],['상담내역',48],['상담자',18]],s.cons.map(r=>[r[0],r[1],`<div style="text-align:left">${esc(r[2])}</div>`,r[3]]),'등록된 상담 기록이 없습니다.'))};
 R.StudentLeft=()=>{const e=sec('StudentLeft'),x=S.left.find(l=>l.n===S.lcur)||S.left[0];
   $('.list',e).innerHTML=stuFilter(true)+`<div class="scroll">${items(S.left.map(l=>[l.n,l.id]),x?.n)}</div>`;
   $('.right',e).innerHTML=`<span>퇴원 학생 ${S.left.length}명</span>`;
-  $('.det',e).innerHTML=x?`<div class="hd"><h2>${esc(x.n)}</h2><span>${x.id}</span>${st(2,'퇴원')}<u></u>${btn('재등록','p')}</div>`+row('퇴원일',x.off)+row('이용 상태','학습 잠금')+row('마지막 학습',`<b>${x.con}</b><br>${x.prog}`)+row('다시 등록하면','다음 달 주문부터 이용 재개<br><small>다음 달 1일까지 학습 잠금 유지</small>'):'<p class="none">퇴원한 학생이 없습니다.</p>'};
+  $('.det',e).innerHTML=x?`<div class="hd"><h2>${esc(x.n)}</h2><span>${x.id}</span>${st(2,'퇴원')}<u></u>${btn('재등록','p')}</div>`+row('퇴원일',x.off)+row('이용 상태','학습 잠금')+row('마지막 학습',`<b>${x.con}</b><br>${x.prog}`)+row('다시 등록하면','다음 달 주문부터 이용 재개'):'<p class="none">퇴원한 학생이 없습니다.</p>'};
 
 /* 선생님, 반 */
 const tfind=()=>`<input class="f" data-k="q" type="search" aria-label="선생님 이름 및 ID 검색" placeholder="선생님 이름 및 ID 검색" value="${esc(S.tq||'')}">`, tlist=(L,on)=>{const F=L.filter(x=>(x.n+x.id).includes(S.tq||''));return F.length?items(F.map(x=>[x.n,x.id]),on):'<p class="none">해당하는 선생님이 없습니다.</p>'};
@@ -742,7 +742,7 @@ const DO={
   '콘텐츠 변경':change,'변경 히스토리':()=>pop('ChangeHistory',{sub:S.cur,body:table([['적용일',18],['변경 전',27],['변경 후',27],['변경 사유',28]],cur().hist,'변경 내역이 없습니다.')}),
   'Pass 관리':()=>reset('PassManage'),'학습 결과 초기화':()=>reset('ResultResetLesson'),
   '상담 등록하기':()=>{fill($('#p-ConsultRegister'),'상담자',teachers(),teachers().includes('박지은')?'박지은':'');$('#p-ConsultRegister textarea').value='';pop('ConsultRegister',{sub:S.cur})},
-  '상세 보기':()=>{const s=cur(),r=payRows(s);pop('PayDetail',{sub:`${s.n} · ${s.pay}`,body:(s.pay==='학부모 결제'?line('링크 발송일','2026. 11. 24'):'')+line('결제일','2026. 11. 25')+table([['기준 월',30],['항목',40],['금액',30]],r.map(x=>[x[0],x[2],won(x[1])]))+tot('총 결제 금액',won(r.reduce((a,x)=>a+x[1],0)))})},
+  '상세 보기':()=>{const s=cur(),r=payRows(s);pop('PayDetail',{sub:`${s.n} · ${s.pay}`,body:(s.pay==='학부모 결제'?line('링크 발송일','2026. 11. 24'):'')+line('결제일',r[0][3]||'2026. 11. 25')+table([['기준 월',30],['항목',40],['금액',30]],r.map(x=>[x[0],x[2],won(x[1])]))+tot('총 결제 금액',won(r.reduce((a,x)=>a+x[1],0)))})},
   '저장':()=>{const s=cur(),v=F(sec(here),'학생 결제 방식').value,p=v.startsWith('학원')?'원장 일괄결제':v;if(p!==s.pay){s.pay=p;s.ord=99;s.on=false}draw();toast('결제 방식을 저장했습니다.')},
   '재등록':()=>{const x=S.left.find(l=>l.n===S.lcur)||S.left[0];pop('StudentRejoin',{sub:`${x.n} · ${x.id}`,x})},
   '선생님 등록':()=>{const d=$('#p-TeacherRegister');$$('input',d).forEach(i=>i.value='');pop('TeacherRegister')},
