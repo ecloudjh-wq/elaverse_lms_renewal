@@ -48,6 +48,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-co
 .acc>div{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .32s ease,opacity .32s ease,visibility .32s}.fold.on .acc>div{grid-template-rows:1fr;visibility:visible;opacity:1}
 .acc>div>div{min-height:0;overflow:hidden;padding:0 24px}.acc>div>div>:first-child{padding-top:14px}.acc>div>div>:last-child{padding-bottom:16px}.al{display:flex;align-items:center;margin-top:10px}.al span{width:30%}.al span:nth-child(2){width:18%}.al span:nth-child(3){flex:1}
 /* 팝업 */
+dialog,.dlg{word-break:keep-all}
 dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;border:0;border-radius:14px;background:#fff;color:#111;overflow:auto;zoom:var(--z,1)}dialog::backdrop{background:#0d1524a6}
 .pb{display:flex;flex-direction:column;gap:12px}.ln{display:flex;justify-content:space-between;align-items:baseline}.tot{padding-top:14px;border-top:1px solid #d5dae3}.tot b:last-child{font-size:24px;color:#1768c2}.nt{font-size:14px;line-height:22px;color:#555}.fd{display:flex;align-items:center;gap:12px}.fd b{width:120px}.fd select{flex:1}
 .chg div{display:flex;padding:9px 0;border-bottom:1px solid #e1e5eb;font-size:15px}.chg b{width:90px}.chg span{flex:1}.chg span:nth-child(3){flex:0 0 30px}.chg .nt{padding-top:8px}
@@ -73,7 +74,7 @@ body{margin:0;background:#dfe4ec}[hidden]{display:none!important}
 #say{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:9;padding:14px 26px;border-radius:10px;background:#1d2736;color:#fff;font-size:16px}
 </style></head><body>
 <div class="top"><b>LMS 리뉴얼 피그마 복사용</b><nav aria-label="메뉴 바로가기"><a href="#m0">학원 운영</a><a href="#m1">선생님</a><a href="#m2">반 관리</a><a href="#m3">학생</a><a href="#m4">콘텐츠</a><a href="#m5">주문·결제 (1안 콘텐츠+교재 함께 주문)</a><a href="#m6">주문·결제 (2안 교재 따로 주문)</a><a href="#m7">교재</a><a href="#m8">선생님 계정</a></nav></div>
-<div class="how"><b>피그마에 넣는 방법</b><ol><li>원하는 화면의 [피그마로 복사]를 누릅니다. 메뉴의 화면과 팝업을 한꺼번에 넣으려면 [이 메뉴 전체 복사]를 누릅니다.</li><li>피그마 디자인 파일의 빈 곳을 클릭하고 Ctrl+V(맥은 Cmd+V)를 누릅니다.</li></ol>글꼴은 Noto Sans KR입니다. 화면 28개, 팝업 38개가 있습니다.</div>
+<div class="how"><b>피그마에 넣는 방법</b><ol><li>원하는 화면의 [피그마로 복사]를 누릅니다. 메뉴의 화면과 팝업을 한꺼번에 넣으려면 [이 메뉴 전체 복사]를 누릅니다.</li><li>피그마 디자인 파일의 빈 곳을 클릭하고 Ctrl+V(맥은 Cmd+V)를 누릅니다.</li></ol>글꼴은 Noto Sans KR입니다. 화면 28개, 팝업 39개가 있습니다.</div>
 <section class="menu" id="m0" data-name="학원 운영 전체"><div class="mh"><h2>학원 운영</h2><button class="cp" data-copy="menu">이 메뉴 전체 복사</button></div><div class="gr"><div class="bd" data-name="운영 게시판"><div class="bh"><h3>운영 게시판</h3><button class="cp" data-copy="one">피그마로 복사</button></div><div class="art"><div class="lms">
 <header><img data-i="0" alt="elaverse" width="186" height="44"><img data-i="1" alt="알림, 내 정보, 로그아웃" width="174" height="53"></header>
 <nav aria-label="LMS 메뉴"><button class="on" aria-current="page" tabindex="-1"><i class="i-acad"></i>학원 운영</button><button class="" tabindex="-1"><i class="i-tea"></i>선생님</button><button class="" tabindex="-1"><i class="i-stu"></i>반 관리</button><button class="" tabindex="-1"><i class="i-stu"></i>학생</button><button class="" tabindex="-1"><i class="i-con"></i>콘텐츠</button><button class="" tabindex="-1"><i class="i-ord"></i>주문·결제</button><button class="" tabindex="-1"><i class="i-book"></i>교재</button></nav><img class="mk" data-i="2" alt="" width="58" height="48">
@@ -238,7 +239,7 @@ body{margin:0;background:#dfe4ec}[hidden]{display:none!important}
 
 <!-- 퇴사한 선생님 -->
 <section>
-<div class="ttl"><div><h1>선생님 관리</h1><p>선생님 정보를 등록하고 담당 학생을 관리할 수 있습니다.</p></div><div class="right"><button class="b g p" tabindex="-1">선생님 등록</button></div></div><div class="card list"><h3>선생님 <small>1명</small></h3><input class="f" type="search" aria-label="선생님 이름 및 ID 검색" placeholder="선생님 이름 및 ID 검색" value=""><select class="f" aria-label="재직 상태" style="width:100%"><option selected="">퇴사</option></select><div class="scroll"><button class="it on" tabindex="-1"><b>윤지호</b><br><span>elateacher04</span></button></div></div><div class="card det"><div class="hd"><h2>윤지호</h2><span>elateacher04</span><span class="s s2">퇴사</span><u></u><button class="b l" tabindex="-1">계정 재활성화</button></div><hr><div class="row"><b>계정 상태</b><i></i><div>비활성화 (로그인할 수 없음)</div></div><div class="row"><b>퇴사일</b><i></i><div>2026. 11. 30</div></div><div class="row"><b>담당 학생</b><i></i><div>0명</div></div></div>
+<div class="ttl"><div><h1>선생님 관리</h1><p>선생님 정보를 등록하고 담당 학생을 관리할 수 있습니다.</p></div><div class="right"><button class="b g p" tabindex="-1">선생님 등록</button></div></div><div class="card list"><h3>선생님 <small>1명</small></h3><input class="f" type="search" aria-label="선생님 이름 및 ID 검색" placeholder="선생님 이름 및 ID 검색" value=""><select class="f" aria-label="재직 상태" style="width:100%"><option selected="">퇴사</option></select><div class="scroll"><button class="it on" tabindex="-1"><b>윤지호</b><br><span>elateacher04</span></button></div></div><div class="card det"><div class="hd"><h2>윤지호</h2><span>elateacher04</span><span class="s s2">퇴사</span><u></u><button class="b " tabindex="-1">계정 삭제</button><button class="b l" tabindex="-1">계정 재활성화</button></div><hr><div class="row"><b>계정 상태</b><i></i><div>비활성화 (로그인할 수 없음)</div></div><div class="row"><b>퇴사일</b><i></i><div>2026. 11. 30</div></div><div class="row"><b>담당 학생</b><i></i><div>0명</div></div></div>
 </section>
 <!-- 반 관리 -->
 
@@ -296,6 +297,12 @@ body{margin:0;background:#dfe4ec}[hidden]{display:none!important}
 <div><h1 style="font-size:22px;line-height:32px">계정 재활성화</h1><p style="font-weight:700;color:#1768c2">윤지호 · elateacher04</p></div>
 <p>기존 아이디로 다시 로그인할 수 있습니다.<br>담당 학생은 새로 배정해야 합니다.</p>
 <div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px" tabindex="-1">취소</button><button class="b g p" style="flex: 1" tabindex="-1">재활성화</button></div>
+</div>
+</div></div></div><div class="bd" data-name="계정 삭제" data-pop=1><div class="bh"><h3>계정 삭제</h3><button class="cp" data-copy="one">피그마로 복사</button></div><div class="art"><div class="dlg">
+<div style="width:460px;min-height:340px;padding:30px;display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:24px">
+<div><h1 style="font-size:22px;line-height:32px">계정 삭제</h1><p style="font-weight:700;color:#1768c2">윤지호 · elateacher04</p></div>
+<p>이름, 연락처 등 개인정보가 삭제되며 되돌릴 수 없습니다.</p><p>학생의 상담 기록과 피드백은 남고, 작성자는 "퇴사한 선생님"으로 표시됩니다.</p>
+<div style="margin-top: auto; display: flex; gap: 10px"><button class="b g c" style="width: 120px" tabindex="-1">취소</button><button class="b g p" style="flex: 1" tabindex="-1">계정 삭제</button></div>
 </div>
 </div></div></div></div></section>
 <section class="menu" id="m2" data-name="반 관리 전체"><div class="mh"><h2>반 관리</h2><button class="cp" data-copy="menu">이 메뉴 전체 복사</button></div><div class="gr"><div class="bd" data-name="반 관리"><div class="bh"><h3>반 관리</h3><button class="cp" data-copy="one">피그마로 복사</button></div><div class="art"><div class="lms">
