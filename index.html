@@ -47,7 +47,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-co
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cd{padding:12px 18px;border:1px solid #e3e7ed;border-radius:8px;line-height:22px}.cd span{font-size:14px;color:#444}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.chip{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border:1px solid #d5dae3;border-radius:8px;font-size:15px;line-height:19px}.chip small{font-size:13px}.chip.on{border-color:#3893ff;background:#eef5ff}
 .info{display:flex;gap:40px;padding:18px 28px;border-radius:8px;background:#eef5ff;font-size:16px}
 .ft{display:flex;align-items:center;gap:20px;padding-top:14px;border-top:1px solid #e1e5eb;font-size:17px;color:#444;white-space:nowrap;flex:none}.ft em{margin-left:8px;font-style:normal;font-size:26px;color:#1768c2}.ft u{margin-right:-12px}.ft .b+.b{margin-left:-8px}.un{border:0;background:none;color:#444;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-[role=switch]{background:#8a93a3!important}[role=switch][aria-checked=true]{background:#3893ff!important}[role=switch]:disabled{background:#c5cad3!important}[role=switch] span{left:3px!important;right:auto!important}[role=switch][aria-checked=true] span{left:21px!important}
+[role=switch]{background:#8a93a3!important;transition:background .22s ease}[role=switch] span{transition:left .22s ease}[role=switch][aria-checked=true]{background:#3893ff!important}[role=switch]:disabled{background:#c5cad3!important}[role=switch] span{left:3px!important;right:auto!important}[role=switch][aria-checked=true] span{left:21px!important}
 .ord{cursor:pointer}.ord td{transition:background .32s ease}.ord:hover td{background:#f3f6fa}.ord.on td{background:#eef5ff;border-color:transparent;font-weight:700}.ac{width:32px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:#5c626d}.ac svg{display:block;margin:auto;transition:transform .32s ease}.ac[aria-expanded=true]{color:#1768c2}.ac[aria-expanded=true] svg{transform:rotate(180deg)}
 .t td.acc{height:0;padding:0;border:0;background:#f7faff;text-align:left;font-size:15px}
 .acc>div{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .32s ease,opacity .32s ease,visibility .32s}.fold.on .acc>div{grid-template-rows:1fr;visibility:visible;opacity:1}
@@ -122,7 +122,7 @@ dialog{max-width:none;max-height:calc((100vh - 24px)/var(--z,1));padding:0;borde
 <tr><th scope="row">Lesson 2</th><td><span class="s s3">진행중</span></td><td><button class="b l">보기</button></td><td><button class="b l" disabled="">View</button></td><td><button class="b l" disabled="">Feedback</button></td></tr>
 <tr><th scope="row">Lesson 3</th><td><span class="s s2">미학습</span></td><td><button class="b l" disabled="">보기</button></td><td><button class="b l" disabled="">View</button></td><td><button class="b l" disabled="">Feedback</button></td></tr>
 <tr><th scope="row">Lesson 4</th><td><span class="s s2">미학습</span></td><td><button class="b l" disabled="">보기</button></td><td><button class="b l" disabled="">View</button></td><td><button class="b l" disabled="">Feedback</button></td></tr>
-</tbody></table><h2 style="font-size: 17px; margin-top: 4px">시험 결과</h2><div style="display: flex; gap: 12px"><div style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="flex: 1; line-height: 22px"><b style="font-size: 17px">Midterm</b><br/><span style="font-size: 14px; color: #555">Unit 6 이후</span></span><button class="b l" disabled="">Result</button></div><div style="flex: 1.6; display: flex; align-items: center; gap: 8px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="flex: 1; line-height: 22px"><b style="font-size: 17px">Final</b><br/><span style="font-size: 14px; color: #555">Unit 12 이후</span></span><span style="font-size: 15px; color: #6b7280; white-space: nowrap">Report 공개</span><button aria-checked="false" aria-label="학생에게 Report 공개" disabled="" role="switch" style="position: relative; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #c5cad3"><span style="position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9px; background: #fff"></span></button><span style="width: 4px"></span><button class="b l" disabled="">Result</button><button class="b l" disabled="">Report</button></div></div></div></div>
+</tbody></table><h2 style="font-size: 17px; margin-top: 4px">시험 결과</h2><div style="display: flex; gap: 12px"><div style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="flex: 1; line-height: 22px"><b style="font-size: 17px">Midterm</b><br/><span style="font-size: 14px; color: #555">Unit 6 이후</span></span><button class="b l" disabled="">Result</button></div><div style="flex: 1.6; display: flex; align-items: center; gap: 8px; padding: 14px 20px; border: 1px solid #dde1e8; border-radius: 8px"><span style="flex: 1; line-height: 22px"><b style="font-size: 17px">Final</b><br/><span style="font-size: 14px; color: #555">Unit 12 이후</span></span><span style="font-size: 15px; color: #6b7280; white-space: nowrap">Report 공개</span><button aria-checked="false" aria-label="학생에게 Report 공개" role="switch" style="position: relative; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #8a93a3"><span style="position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9px; background: #fff"></span></button><span style="width: 4px"></span><button class="b l" disabled="">Result</button><button class="b l" disabled="">Report</button></div></div></div></div>
 </section>
 <!-- 학습관리 (Zoom) -->
 <section id="s-StudentStudyZoom" hidden>
@@ -508,7 +508,7 @@ const init=()=>{
         nw:n==='정하린'||n==='오지우',both:true,con:n==='정하린'||n==='오지우'?RS[0]:['최하린','정우진','신유나','양준호','한지우','송예린'].includes(n)?'Zoom 2':'Zoom 1',
         recv:!['이서연','정우진','윤하늘','한지우'].includes(n),st:st[n]||'미발송',st2:'미발송',paid:false,on:p<0||p<2,
         book:n==='송예린'?'주문 완료':'미주문',bon:n==='한지우',agree:n!=='박서연',
-        now:n==='최도윤'?'Zoom 2-3':RS[0],prog:n==='최도윤'?'Unit 1 Lesson 1':'Unit 5 Lesson 2',chg:n==='최도윤'?1:2,reset:1,
+        now:n==='최도윤'?'Zoom 2-3':RS[0],prog:n==='최도윤'?'Unit 1 Lesson 1':'Unit 5 Lesson 2',chg:n==='최도윤'?1:2,reset:1,rep:n==='최도윤',
         hist:n==='최도윤'?[['2026. 12. 14','Zoom 2-2<br>초등 B반','Zoom 2-3<br>초등 A반','상위/하위 반 이동'],['2026. 11. 09','Zoom 2-1<br>초등 B반','Zoom 2-2<br>초등 B반','상위/하위 반 이동']]:[],
         pl:n==='이도현'?'2026. 12. 03':'',cons:n==='김지민'?[['2026. 12. 18','학습','다음 달 교재와 학습 속도 상담','박지은'],['2026. 11. 24','신규','레벨 테스트 결과와 수업 요일 안내','박지은']]:[]}})};
 };
@@ -516,7 +516,9 @@ let S=init();
 const cur=()=>S.stu.find(s=>s.n===S.cur)||S.stu[0], stu=n=>S.stu.find(s=>s.n===n);
 const inCls=c=>S.stu.filter(s=>s.cls===c), done=s=>s.paid||s.st==='결제 완료';
 const ofT=t=>S.stu.filter(s=>S.mode==='class'?S.classes.some(c=>c.t===t&&c.n===s.cls):s.t===t);
-const mine=()=>S.role==='teacher'?ofT('박지은'):S.stu;
+const free=s=>!(S.mode==='class'?s.cls:s.t);
+/* 선생님 계정: 담당 학생 + 미배정 학생만 보임 */
+const mine=()=>S.role==='teacher'?[...ofT('박지은'),...S.stu.filter(free)]:S.stu;
 const cost=s=>38000+(s.nw&&s.both?12000:0), sum=L=>L.reduce((a,s)=>a+cost(s),0);
 const pays=p=>S.stu.filter(s=>s.pay===p).sort((a,b)=>a.ord-b.ord);
 const teachers=()=>S.teachers.filter(t=>!t.off).map(t=>t.n);
@@ -561,15 +563,15 @@ const heads=(id,h,p)=>{const s=sec(id);$('h1',s).textContent=h;$('p',s).textCont
 const TAB={'요약':'StudentSummary','학습관리':'StudentStudy','결제내역':'StudentPayment','Placement':'StudentPlacement','상담 기록':'StudentConsult'};
 const student=(id,tab,inner,h=604)=>{
   const s=cur(),t=S.role==='teacher',e=sec(id),L=mine();
-  const filt=t?['담당 학생 전체']:['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','보호자 미동의','퇴원 학생'];
+  const filt=t?['담당·미배정 전체','담당 학생','미배정 학생']:['전체 학생',...(S.mode==='class'?S.classes.map(c=>c.n):[]),'미배정 학생','보호자 미동의','퇴원 학생'];
   if(!filt.includes(S.filt))S.filt=filt[0];
-  const list=L.filter(x=>S.filt===filt[0]||(S.filt==='보호자 미동의'?!x.agree:S.filt==='미배정 학생'?!(S.mode==='class'?x.cls:x.t):x.cls===S.filt));
+  const list=L.filter(x=>S.filt===filt[0]||(S.filt==='보호자 미동의'?!x.agree:S.filt==='미배정 학생'?free(x):S.filt==='담당 학생'?!free(x):x.cls===S.filt));
   const q=S.q||'';
-  $('.list',e).innerHTML=`<input class="f" data-k="q" type="search" aria-label="학생명 및 ID 검색" placeholder="학생명 및 ID 검색" value="${esc(q)}">${sel('filt',filt,S.filt,'100%','학생 필터')}<div class="scroll">${items(list.filter(x=>(x.n+x.id).includes(q)).map(x=>[x.n,x.id]),s.n)}</div>`;
-  $('.right',e).innerHTML=`<span>${t?'담당':'전체'} 학생 ${L.length}명</span>${btn('학생 등록','g p')}`;
-  $('.ttl p',e).textContent=t?'담당 학생의 기본 정보와 학습 현황을 관리할 수 있습니다.':'학생별 기본 정보, 학습 현황 및 결제 내역을 관리할 수 있습니다.';
+  $('.list',e).innerHTML=`<input class="f" data-k="q" type="search" aria-label="학생명 및 ID 검색" placeholder="학생명 및 ID 검색" value="${esc(q)}">${sel('filt',filt,S.filt,'100%','학생 필터')}<div class="scroll">${items(list.filter(x=>(x.n+x.id).includes(q)).map(x=>[x.n,x.id+(t&&free(x)?' · 미배정':'')]),s.n)}</div>`;
+  $('.right',e).innerHTML=`<span>${t?`담당 학생 ${ofT('박지은').length}명 · 미배정 ${L.filter(free).length}명`:`전체 학생 ${L.length}명`}</span>${btn('학생 등록','g p')}`;
+  $('.ttl p',e).textContent=t?'담당 학생과 미배정 학생의 기본 정보와 학습 현황을 관리할 수 있습니다.':'학생별 기본 정보, 학습 현황 및 결제 내역을 관리할 수 있습니다.';
   const tabs=Object.keys(TAB).filter(x=>!t||x!=='결제내역');
-  $('.hd',e).innerHTML=`<h2>${esc(s.n)}</h2><span>${s.id}</span>${s.leave?st(2,'퇴원 예정'):''}${s.lock?st(2,'다음 달 1일까지 학습 잠금'):''}<u></u>${btn('학생 정보 수정')}${t?'':btn('퇴원 처리')}`;
+  $('.hd',e).innerHTML=`<h2>${esc(s.n)}</h2><span>${s.id}</span>${t&&free(s)?st(2,'미배정'):''}${s.leave?st(2,'퇴원 예정'):''}${s.lock?st(2,'다음 달 1일까지 학습 잠금'):''}<u></u>${btn('학생 정보 수정')}${t?'':btn('퇴원 처리')}`;
   $('.tabs',e).innerHTML=tabs.map(x=>`<button class="${x===tab?'on':''}" data-tab="${x}">${x}</button>`).join('');
   if(inner!=null)$('.in',e).innerHTML=inner;
   if(h){$('.det',e).style.height=h+'px';e.style.height=h+196+'px'}
@@ -586,7 +588,7 @@ R.StudentSummary=()=>{const s=cur(),t=S.role==='teacher',c=S.mode==='class';let 
     row('Placement',s.pl?st(1,'완료'):st(2,'미응시'),s.pl?btn('Report','l'):btn('응시하기','l')),c&&!t?734:604)};
 const study=(id,h)=>{const s=cur();student(id,'학습관리',null,h);const e=sec(id);
   if(id==='StudentStudy')$('[aria-label="조회 교재"]',e).innerHTML=`<option>${s.now} (현재 학습)</option>`;
-  const c=$$('.b',e).find(b=>b.textContent==='콘텐츠 변경');c.disabled=!s.chg;c.nextElementSibling.innerHTML=`이번 달 남은 변경 횟수 <b>${s.chg}회</b>`;
+  $('[role=switch]',e).setAttribute('aria-checked',!!s.rep);const c=$$('.b',e).find(b=>b.textContent==='콘텐츠 변경');c.disabled=!s.chg;c.nextElementSibling.innerHTML=`이번 달 남은 변경 횟수 <b>${s.chg}회</b>`;
   $$('.b',e).find(b=>b.textContent==='학습 결과 초기화').disabled=!s.reset};
 R.StudentStudy=()=>S.cur==='최도윤'?go('StudentStudyZoom'):study('StudentStudy',884);
 R.StudentStudyZoom=()=>S.cur!=='최도윤'?go('StudentStudy'):study('StudentStudyZoom',834);
@@ -809,7 +811,7 @@ document.addEventListener('click',e=>{
   if(b.id==='again'){S=init();pickA=new Set(['김지민','이도현']);pickN=new Set(['김민준','오지훈']);oq='';ost=bst='전체 상태';openRow=-1;dq='';cat='커뮤니티';dst='전체 배송 상태';F(sec('Delivery'),'배송 상태').value=dst;F(sec('Delivery'),'학생명 또는 교재명 검색').value='';go('AcademyBoard');return toast('처음 상태로 되돌렸습니다.')}
   if(b.dataset.todo)return oq='',S.q='',S.tq='',TODO()[b.dataset.todo][3]();
   if(b.dataset.go)return ost=bst='전체 상태',oq='',openRow=-1,go(b.dataset.go);
-  if(b.getAttribute('role')==='switch'){const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);return toast(on?'학생에게 Report를 공개합니다.':'Report 공개를 껐습니다.')}
+  if(b.getAttribute('role')==='switch'){const on=!cur().rep;cur().rep=on;b.setAttribute('aria-checked',on);return toast(!on?'Report 공개를 껐습니다.':here==='StudentStudy'?'Final Report가 나오면 학생에게 공개됩니다.':'학생에게 Report를 공개합니다.')}
   if(d){const id=d.id.slice(2),pk=b.closest('.pick,.opt');
     if(pk){$$('button',pk).forEach(x=>x.classList.toggle(pk.classList.contains('pick')?'l':'on',x===b));if(pk.classList.contains('days')||!pk.closest('#p-ListeningRecord'))return;const n=t.replace('레벨 ','');$('.lvt',d).textContent=n==='3'?'레벨 3 · 완료한 Day 3개':`레벨 ${n} · 예시 없음`;$('table',d).style.visibility=n==='3'?'':'hidden';return}
     if(b.closest('.tabs'))return reset(t==='Result'?'ResultResetLesson':'ResultReset');
